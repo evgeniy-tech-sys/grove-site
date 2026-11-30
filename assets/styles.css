@@ -984,6 +984,22 @@ a.rate-row:hover,a.rate-row:focus-visible{background:linear-gradient(90deg,rgba(
 }
 @media (min-width:1440px){.foot-links{flex-wrap:nowrap}}
 
+/* Desktop footer, final: logo | links | language + Telegram on ONE line at every desktop width.
+   Links never wrap; their size scales with the screen (12px at 1080 → 14px from ~1480) so they always fit.
+   The legal note below spans the full page width. */
+@media (min-width:1080px){
+  .foot-top{gap:24px}
+  .foot-links{flex-wrap:nowrap;gap:0 2px}
+  .foot-links a{font-size:clamp(12px,.95vw,14px);padding:0 clamp(6px,.6vw,10px)}
+  .foot-legal{max-width:none;width:100%}
+}
+/* 1080-1199: the longest (RU) links need the room, so the footer logo shows its mark only and spacing tightens. */
+@media (min-width:1080px) and (max-width:1199px){
+  .foot-top{gap:16px}
+  .foot-links a{padding:0 4px}
+  .site-footer .logo span{display:none}
+}
+
 /* ==========================================================================
    Liquid glass variant. Loaded after glass.css when "style" is "liquid".
    Every glass surface gets a thick, rounded bevel (several inset highlights,
