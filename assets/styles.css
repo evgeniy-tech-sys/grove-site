@@ -972,6 +972,18 @@ a.rate-row:hover,a.rate-row:focus-visible{background:linear-gradient(90deg,rgba(
 /* Footer hierarchy: the links (14px) lead; the legal note and the copyright are small print (12px) on every screen. */
 .foot-legal,.foot-copy{font-size:12px;line-height:1.55}
 
+/* Desktop footer (>=1080): one row — logo on the left, links in the middle, language + Telegram on the right.
+   Phones and tablets keep the centred stack. */
+@media (min-width:1080px){
+  .site-footer{text-align:left}
+  .foot-top{grid-template-columns:auto 1fr auto;justify-items:stretch;align-items:center;gap:40px}
+  .foot-links{justify-content:center;gap:0 4px}
+  .foot-links a{white-space:nowrap;padding:0 8px}
+  .foot-right{justify-content:flex-end}
+  .foot-legal{margin-inline:0}
+}
+@media (min-width:1440px){.foot-links{flex-wrap:nowrap}}
+
 /* ==========================================================================
    Liquid glass variant. Loaded after glass.css when "style" is "liquid".
    Every glass surface gets a thick, rounded bevel (several inset highlights,
