@@ -1692,3 +1692,16 @@ html .result .btn-primary:hover,html .final .btn-primary:hover{background:#04140
 /* Partner block: copy and action only, no logo tile or "official partner" caption. */
 .partner-id{display:none}
 @media (min-width:900px){html .partner{grid-template-columns:1fr auto}}
+
+/* For now: plain line icons in their framed squares instead of the animated pictures. */
+.step-art,.trust-art{display:none}
+.step-ico,.trust-ic3d{display:block}
+.step-ico{margin:0 0 20px}
+.trust-ic3d{margin:0 0 16px}
+
+/* 3D icons (recoloured to the brand green) without the flat-icon frames. */
+.step-ico,.trust-ic3d,.fact-ic{box-sizing:content-box;padding:0;border:0;border-radius:0;background:none;overflow:visible}
+.step-ico{width:56px;height:56px;margin:-4px 0 16px -4px}
+.trust-ic3d{width:56px;height:56px;margin:-4px 0 12px -4px}
+.fact-ic{width:36px;height:36px}
+@media (min-width:1080px){.step-ico,.trust-ic3d{width:64px;height:64px}.fact-ic{width:40px;height:40px}}

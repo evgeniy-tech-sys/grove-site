@@ -735,7 +735,7 @@
     art.appendChild(cv);
     art.classList.add('has-glyphs');
     var ctx = cv.getContext('2d');
-    var cw = 5, ch = 5, cols = 0, rows = 0, dpr = 1, W = 0, H = 0, ink = '#eef1f0', acc = '#35c795';
+    var cw = 6, ch = 7, cols = 0, rows = 0, dpr = 1, W = 0, H = 0, ink = '#eef1f0', acc = '#35c795';
 
     function size() {
       var r = art.getBoundingClientRect();
@@ -755,18 +755,20 @@
       if (!cols && !size()) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      var ay = SPIN[idx] ? t * 0.5 : 0.5 + Math.sin(t * 0.5 + n) * 0.22, ax = TILT[idx] || 0.4;
+      var ay = SPIN[idx] ? t * 0.45 : 0.45 + Math.sin(t * 0.45 + n) * 0.5, ax = (TILT[idx] || 0.4) + Math.sin(t * 0.3 + n) * 0.12;
       var cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
-      var k = 3.9 / Math.min(W, H * 1.2);   /* object units per pixel: the objects sit at about two thirds of their earlier size */
+      var k = 3.3 / Math.min(W, H * 1.2);   /* object units per pixel: the objects sit at about two thirds of their earlier size */
       /* the viewing direction in object space, for the rim */
       var vy1 = -sx, vz1 = cx, vx = vz1 * sy, vy = vy1, vz = vz1 * cy;
       /* the light stays put relative to the viewer: bring it into object space with the same turn as the rays */
       var ly1 = LY * cx - LZ * sx, lz1 = LY * sx + LZ * cx;
       var lx = LX * cy + lz1 * sy, ly = ly1, lz = -LX * sy + lz1 * cy;
       var R = 1.75;   /* every object fits in this sphere: rays that miss it are skipped */
-      /* halftone: dots are collected in four strength bands and filled once per band */
-      var bands = [new Path2D(), new Path2D(), new Path2D(), new Path2D()], hot = new Path2D();
-      var half = cw / 2;
+      /* letters of a repeating word fill the surface row by row (after the reference video):
+         lit faces in the ink colour, half-lit in the brand green, the dark side thins out to small dots */
+      var WORD = 'grove', wl = WORD.length;
+      /* cells are grouped by look and drawn group by group, so the canvas state changes only five times a frame */
+      var G = [[], [], [], [], []];   /* 0 dark dot, 1 dim dot, 2 dim green, 3 green, 4 ink */
       for (var j = 0; j < rows; j++) {
         for (var i = 0; i < cols; i++) {
           var u = (i + 0.5) * cw - W / 2, v = H / 2 - (j + 0.5) * ch;
@@ -787,22 +789,20 @@
           var ny = sdf(px, py + e, pz, t) - sdf(px, py - e, pz, t);
           var nz = sdf(px, py, pz + e, t) - sdf(px, py, pz - e, t);
           var nl = len3(nx, ny, nz) || 1;
-          nx /= nl; ny /= nl; nz /= nl;
-          var b = Math.max(0, nx * lx + ny * ly + nz * lz) * 0.75 + 0.25;
-          var rim = 1 - Math.abs(nx * vx + ny * vy + nz * vz);
-          if (rim > 0.75) b = Math.max(b, 0.95);   /* edges and silhouette stay bright, so the outline reads */
-          var rad = half * (0.28 + 0.72 * b);
-          var cxp = i * cw + half, cyp = j * ch + half;
-          var band = b > 0.82 ? 3 : b > 0.64 ? 2 : b > 0.46 ? 1 : 0;
-          var g = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; g -= Math.floor(g);
-          var path = (b > 0.9 && g > 0.82) ? hot : bands[band];
-          path.moveTo(cxp + rad, cyp); path.arc(cxp, cyp, rad, 0, 6.2832);
+          var b = Math.max(0, (nx * lx + ny * ly + nz * lz) / nl);
+          var grp = b < 0.1 ? 0 : b < 0.22 ? 1 : b < 0.42 ? 2 : b < 0.7 ? 3 : 4;
+          G[grp].push(i * cw + cw / 2, j * ch + ch / 2, (i + j * 3) % wl);
         }
       }
-      var alphas = [0.28, 0.5, 0.74, 0.95];
-      ctx.fillStyle = ink;
-      for (var q = 0; q < 4; q++) { ctx.globalAlpha = alphas[q]; ctx.fill(bands[q]); }
-      ctx.globalAlpha = 1; ctx.fillStyle = acc; ctx.fill(hot);
+      ctx.font = '600 8px ui-monospace,"SFMono-Regular","SF Mono",Menlo,Consolas,monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      var LOOK = [[ink, 0.22, true], [acc, 0.45, true], [acc, 0.55, false], [acc, 0.92, false], [ink, 0.95, false]];
+      for (var q = 0; q < 5; q++) {
+        var L = G[q]; if (!L.length) continue;
+        ctx.fillStyle = LOOK[q][0]; ctx.globalAlpha = LOOK[q][1];
+        var dot = LOOK[q][2];
+        for (var m = 0; m < L.length; m += 3) ctx.fillText(dot ? '·' : WORD.charAt(L[m + 2]), L[m], L[m + 1]);
+      }
       ctx.globalAlpha = 1;
     }
 
