@@ -419,7 +419,7 @@
     var pMonths = parseInt(picked.term, 10);
     var pTerm = cfg.terms.filter(function (t) { return t.m === pMonths; })[0];
     if (pCoin && pTerm && pAmount > 0 && pAmount < 1e12 && !(pCoin.min && pAmount < pCoin.min) && !(pCoin.max && pAmount > pCoin.max)) {
-      byId('stub-coin').textContent = pCoin.ticker + ' · ' + fmtRate(pCoin.rate);
+      byId('stub-coin').textContent = pCoin.ticker + ', ' + fmtRate(pCoin.rate);
       setCoinIcon(byId('stub-coin-icon'), pCoin);
       byId('stub-amount').textContent = fmt(pAmount, pCoin.decimals) + ' ' + pCoin.ticker;
       byId('stub-term').textContent = pTerm.label;

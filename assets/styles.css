@@ -1,3 +1,8 @@
+/* Hallmark · built: the project · redesign: polish · genre: atmospheric · theme: own (DESIGN.md, Ghost Ether) · deal: manual · copy: verbatim */
+/* Hallmark · pre-emit critique: polish only, no new composition · weakest: S, the trust and step grids stay card rows by the owner's layout */
+/* Hallmark · dropped the hero eyebrow "Дохід на криптовалюту" · 54 names it; the plan tags became the plan headings, their lines the subheads */
+/* Hallmark · waive 29 · emerald glow on buttons and the Ghost Ether backdrop · the owner chose both by name for this landing */
+/* Hallmark · waive 3 · 3D icons above the step and trust headings · the owner asked for these 3D icons on the steps and trust cards */
 /* ==========================================================================
    Tokens. Calm "financial" look: graphite ink, cool grey paper, deep green
    accent, muted brass for small labels. Light theme is primary, dark follows
@@ -541,6 +546,21 @@ html.menu-open body{overflow:hidden}
   .facts li span{grid-area:k;align-self:start}
 }
 @media (min-width:600px) and (max-width:1079px){.facts li{justify-content:center}}
+
+/* ==========================================================================
+   Hallmark polish: the tells a model leaves behind.
+   - no eyebrow over the hero head (removed from the markup);
+   - labels in sentence case, untracked;
+   - step order as a plain "1." inside the heading, not a tracked "01";
+   - the notice carries a drawn icon, not a letter in a ring;
+   - no sideways scroll at any width.
+   ========================================================================== */
+html,body{overflow-x:clip}
+html .src-label,html .toc-title{text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;color:var(--muted)}
+html .step-n{display:inline;margin:0;font:inherit;letter-spacing:0;color:var(--muted)}
+html .plan-sub{margin:-6px 0 0;font-size:17px;line-height:1.45;color:var(--ink)}
+html .plan h3{margin:0}
+html .notice-i{display:block;width:22px;height:22px;margin-top:0;border:0;border-radius:0;font:inherit;color:var(--warn)}
 
 /* ==========================================================================
    Glass layer. Loaded after styles.css when config.json has "style": "glass".
