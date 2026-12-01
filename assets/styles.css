@@ -1942,3 +1942,12 @@ html .hero .rate-list{border-radius:24px}
   html .hero .rate-list li:nth-child(4) .rate-row{border-radius:0 0 23px 0}
   html .hero .rate-list li:nth-child(5) .rate-row{border-radius:0 0 0 23px}
 }
+
+/* phones: the last coin (alone in its row) spans both columns, in one line with its status */
+@media (max-width:767px){
+  html .hero .rate-list li:last-child{grid-column:1 / -1}
+  html .hero .rate-list li:last-child .rate-row{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"coin name rate";align-items:center}
+  html .hero .rate-list li:last-child .rate-soon{justify-self:end;align-self:center}
+  html .hero .rate-list li:nth-child(4) .rate-row{border-radius:0}
+  html .hero .rate-list li:nth-child(5) .rate-row{border-radius:0 0 23px 23px}
+}
