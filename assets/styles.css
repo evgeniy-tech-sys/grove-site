@@ -2195,3 +2195,13 @@ html .nav-menu a,html .lang,html .icon-btn,html .seg span,html .tag,html .chip,h
   -webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1)}
 html .nav-menu a,html .lang,html .icon-btn,html .tag,html .chip{background:color-mix(in srgb,var(--paper) 72%,transparent)}
 html .nav-menu a:hover,html .nav-menu a:focus-visible,html .icon-btn:hover,html .icon-btn:focus-visible{background:color-mix(in srgb,#4fcb9d 12%,color-mix(in srgb,var(--paper) 82%,transparent))}
+
+/* coins flip without a shine */
+html .hero .rate-row .coin::after{content:none;display:none;animation:none}
+
+/* "Soon" matches the "Open a deposit" button exactly: same height, width and type */
+html .plan .soon-tag{box-sizing:border-box;height:52px;min-height:52px;width:100%;font-size:15px;font-weight:500}
+html .plan .soon-tag{font-size:16px}
+@media (max-width:899px){html .plans{grid-template-columns:1fr}}
+/* the action always sits at the foot of the card, so both plans end on one line */
+@media (min-width:600px){html .plan{grid-template-rows:auto auto auto auto 1fr}html .plan-foot{align-self:end}}
