@@ -1672,3 +1672,19 @@ html .final :focus-visible{outline-color:#04140d}
 
 /* Text on the green fields reads heavier: everything at 500, the brand's heaviest loaded weight. */
 html .result,html .result *,html .final .final-in,html .final .final-in *{font-weight:500}
+
+/* The logo in the same green as the panels in every theme (the base theme rules were more specific). */
+:root,:root:not([data-theme="light"]),:root[data-theme="light"],:root[data-theme="dark"]{--logo-bg:#4fcb9d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--logo-bg:#4fcb9d}}
+
+/* Hover: every button lights up in the brand green. */
+.btn-primary:hover,.btn-primary:focus-visible{background:#4fcb9d;color:#04140d}
+.btn-ghost:hover,.btn-ghost:focus-visible,.icon-btn:hover,.icon-btn:focus-visible,.partner .btn:hover{border-color:#4fcb9d;color:#4fcb9d;background:rgba(79,203,157,.1)}
+.nav-menu a:hover,.nav-menu a:focus-visible{border-color:#4fcb9d;color:#4fcb9d;background:rgba(79,203,157,.08)}
+.lang a:hover,.lang a:focus-visible{color:#4fcb9d;background:rgba(79,203,157,.1)}
+.lang a[aria-current]:hover{background:var(--lang-on-bg);color:var(--lang-on-ink)}
+.nav-login:hover,.nav-login:focus-visible{color:#4fcb9d}
+.seg label:hover span{border-color:#4fcb9d}
+.btn{transition:background-color .2s,border-color .2s,color .2s}
+/* on the green panels the dark buttons answer with a lighter green ring instead */
+html .result .btn-primary:hover,html .final .btn-primary:hover{background:#04140d;color:#4fcb9d;box-shadow:0 0 0 2px #04140d}
