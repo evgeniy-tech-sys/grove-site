@@ -1688,3 +1688,7 @@ html .result,html .result *,html .final .final-in,html .final .final-in *{font-w
 .btn{transition:background-color .2s,border-color .2s,color .2s}
 /* on the green panels the dark buttons answer with a lighter green ring instead */
 html .result .btn-primary:hover,html .final .btn-primary:hover{background:#04140d;color:#4fcb9d;box-shadow:0 0 0 2px #04140d}
+
+/* Partner block: copy and action only, no logo tile or "official partner" caption. */
+.partner-id{display:none}
+@media (min-width:900px){html .partner{grid-template-columns:1fr auto}}
