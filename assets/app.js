@@ -771,6 +771,10 @@
    it turns. No library.
    It turns slowly with a gentle wobble and every 8-12 s makes a full flip. Drag it: it turns the way it is
    pulled; a throw keeps it spinning and it slows down by itself.
+   It comes apart under the cursor: every frame is cut into its three corner pieces (36 in all, each closed
+   with end caps); while the pointer moves over the cube the pieces fly off, away from the centre and from
+   the cursor, tumbling, the nearer ones further; when the pointer rests or leaves, springs pull them back
+   and the cube snaps together again. The camera eases back a little so the pieces stay in the frame.
    Without WebGL the rendered picture (the next block) stays instead. Stops off-screen and in hidden tabs;
    reduced motion draws a still model that dragging still turns, without the throw. */
 (function () {
@@ -794,7 +798,7 @@
 
   /* ---- the model ---- */
   var BW = 0.18, BD = 0.11, BEV = 0.036, GAP = 0.09, EGAP = 0.03, RC = 0.13;   /* bar width, depth, bevel, gap across a face's diagonal, gap at the cube's edges, corner radius */
-  var pos = [], nrm = [], idx = [];
+  var pos = [], nrm = [], cen = [], pid = [], idx = [], pieces = [];
   /* the section: a rounded rectangle across the bar (u, outward in the face) and into the cube (v) */
   var prof = [];
   (function () {
@@ -807,36 +811,58 @@
       }
     });
   })();
+  function vert(p, m, c, k) { pos.push(p[0], p[1], p[2]); nrm.push(m[0], m[1], m[2]); cen.push(c[0], c[1], c[2]); pid.push(k); return pos.length / 3 - 1; }
+  function piece(path, n, I) {   /* one open sweep along path, closed with flat end caps */
+    var k = pieces.length, c = [0, 0, 0];
+    path.forEach(function (pt) { c = add(c, pt.p); });
+    c = mulv(c, 1 / path.length);
+    pieces.push({ c: c });
+    var o = pos.length / 3, np = path.length, nq = prof.length;
+    function ring(pt, fn) {
+      var out = cross(pt.t, n);
+      if (dot(out, sub(pt.p, I)) < 0) out = mulv(out, -1);   /* across the bar, pointing away from the hole */
+      return prof.map(function (q) {
+        var p = add(add(pt.p, mulv(out, q[0])), mulv(n, q[1]));
+        return vert(p, fn ? fn : norm(add(mulv(out, q[2]), mulv(n, q[3]))), c, k);
+      });
+    }
+    path.forEach(function (pt) { ring(pt); });
+    for (var i = 0; i < np - 1; i++) for (var j = 0; j < nq; j++) {
+      var a0 = o + i * nq + j, a1 = o + (i + 1) * nq + j, b0 = o + i * nq + (j + 1) % nq, b1 = o + (i + 1) * nq + (j + 1) % nq;
+      idx.push(a0, a1, b1, a0, b1, b0);
+    }
+    [[path[0], -1], [path[np - 1], 1]].forEach(function (e) {   /* the cut faces */
+      var fn = mulv(e[0].t, e[1]), r = ring(e[0], fn), mid = [0, 0, 0];
+      r.forEach(function (vi) { mid = add(mid, [pos[vi * 3], pos[vi * 3 + 1], pos[vi * 3 + 2]]); });
+      var ci = vert(mulv(mid, 1 / r.length), fn, c, k);
+      for (var j = 0; j < r.length; j++) idx.push(ci, r[j], r[(j + 1) % r.length]);
+    });
+  }
   function frame(P, n) {   /* P: the bar's centre line, a triangle in the face plane; n: the face's outward normal */
     var I = mulv(add(add(P[0], P[1]), P[2]), 1 / 3);
-    /* the path: round each corner with radius RC; tangents exact */
-    var path = [];
+    /* round each corner with radius RC (tangents exact), then cut the frame into its three corners,
+       each with half of the two straight bars beside it */
+    var arcs = [];
     for (var i = 0; i < 3; i++) {
       var V = P[i], Vp = P[(i + 2) % 3], Vn = P[(i + 1) % 3];
       var a = norm(sub(V, Vp)), b = norm(sub(Vn, V));
       var th = Math.acos(Math.max(-1, Math.min(1, -dot(a, b))));
-      var t = RC / Math.tan(th / 2), cen = add(V, mulv(norm(sub(b, a)), RC / Math.sin(th / 2)));
+      var t = RC / Math.tan(th / 2), cn = add(V, mulv(norm(sub(b, a)), RC / Math.sin(th / 2)));
       var S = sub(V, mulv(a, t)), E = add(V, mulv(b, t));
-      var sv = norm(sub(S, cen)), ev = norm(sub(E, cen)), ph = Math.acos(Math.max(-1, Math.min(1, dot(sv, ev))));
-      var sg = dot(cross(n, sv), a) < 0 ? -1 : 1, steps = 14;
+      var sv = norm(sub(S, cn)), ev = norm(sub(E, cn)), ph = Math.acos(Math.max(-1, Math.min(1, dot(sv, ev))));
+      var sg = dot(cross(n, sv), a) < 0 ? -1 : 1, steps = 14, arc = [];
       for (var s = 0; s <= steps; s++) {
         var q = s / steps, w1 = Math.sin((1 - q) * ph) / Math.sin(ph), w2 = Math.sin(q * ph) / Math.sin(ph);
         var r = norm(add(mulv(sv, w1), mulv(ev, w2)));
-        path.push({ p: add(cen, mulv(r, RC)), t: mulv(cross(n, r), sg) });
+        arc.push({ p: add(cn, mulv(r, RC)), t: mulv(cross(n, r), sg) });
       }
+      arcs.push(arc);
     }
-    var o = pos.length / 3, np = path.length, nq = prof.length;
-    path.forEach(function (pt) {
-      var out = cross(pt.t, n);
-      if (dot(out, sub(pt.p, I)) < 0) out = mulv(out, -1);   /* across the bar, pointing away from the hole */
-      prof.forEach(function (q) {
-        var p = add(add(pt.p, mulv(out, q[0])), mulv(n, q[1])), m = norm(add(mulv(out, q[2]), mulv(n, q[3])));
-        pos.push(p[0], p[1], p[2]); nrm.push(m[0], m[1], m[2]);
-      });
-    });
-    for (var i2 = 0; i2 < np; i2++) for (var j = 0; j < nq; j++) {
-      var a0 = o + i2 * nq + j, a1 = o + ((i2 + 1) % np) * nq + j, b0 = o + i2 * nq + (j + 1) % nq, b1 = o + ((i2 + 1) % np) * nq + (j + 1) % nq;
-      idx.push(a0, a1, b1, a0, b1, b0);
+    for (var k = 0; k < 3; k++) {
+      var prev = arcs[(k + 2) % 3], next = arcs[(k + 1) % 3], cur = arcs[k];
+      var e0 = prev[prev.length - 1].p, s0 = cur[0].p, e1 = cur[cur.length - 1].p, s1 = next[0].p;
+      var m0 = { p: mulv(add(e0, s0), 0.5), t: norm(sub(s0, e0)) }, m1 = { p: mulv(add(e1, s1), 0.5), t: norm(sub(s1, e1)) };
+      piece([m0].concat(cur, [m1]), n, I);
     }
   }
   /* all six faces of the cube [-1,1]^3. On a face with local axes (u, v), the two triangles share the
@@ -853,8 +879,13 @@
   });
 
   /* ---- shaders ---- */
-  var VS = 'attribute vec3 aP;attribute vec3 aN;uniform mat3 uM;uniform float uD,uF,uA;varying vec3 vN;varying vec3 vP;' +
-    'void main(){vec3 w=uM*aP;vN=uM*aN;vP=w;float d=uD-w.z;gl_Position=vec4(w.x*uF/uA,w.y*uF,(d-uD)/3.0*d,d);}';
+  var NP = pieces.length;
+  /* each piece turns about its own centre by a quaternion and is pushed by an offset in view space */
+  var VS = 'attribute vec3 aP;attribute vec3 aN;attribute vec3 aC;attribute float aI;uniform mat3 uM;uniform float uD,uF,uA;' +
+    'uniform vec4 uQ[' + NP + '];uniform vec3 uO[' + NP + '];varying vec3 vN;varying vec3 vP;' +
+    'vec3 qr(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}' +
+    'void main(){int i=int(aI+.5);vec4 q=uQ[i];vec3 w=uM*(aC+qr(q,aP-aC))+uO[i];vN=uM*qr(q,aN);vP=w;' +
+    'float d=uD-w.z;gl_Position=vec4(w.x*uF/uA,w.y*uF,(d-uD)/4.0*d,d);}';
   var FS = 'precision highp float;varying vec3 vN;varying vec3 vP;uniform float uD;uniform vec3 uBase;' +
     /* the studio: a dark blue room, a wide soft box overhead, a key strip upper left, a cyan rim on the right, a faint blue floor */
     'vec3 env(vec3 r,float g){' +
@@ -888,7 +919,14 @@
   var aP = gl.getAttribLocation(prog, 'aP'); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0);
   buf(nrm, gl.ARRAY_BUFFER, Float32Array);
   var aN = gl.getAttribLocation(prog, 'aN'); gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 0, 0);
+  buf(cen, gl.ARRAY_BUFFER, Float32Array);
+  var aC = gl.getAttribLocation(prog, 'aC'); gl.enableVertexAttribArray(aC); gl.vertexAttribPointer(aC, 3, gl.FLOAT, false, 0, 0);
+  buf(pid, gl.ARRAY_BUFFER, Float32Array);
+  var aI = gl.getAttribLocation(prog, 'aI'); gl.enableVertexAttribArray(aI); gl.vertexAttribPointer(aI, 1, gl.FLOAT, false, 0, 0);
   buf(idx, gl.ELEMENT_ARRAY_BUFFER, big ? Uint32Array : Uint16Array);
+  var uQ = gl.getUniformLocation(prog, 'uQ'), uO = gl.getUniformLocation(prog, 'uO'), QA = new Float32Array(NP * 4), OA = new Float32Array(NP * 3);
+  for (var qi = 0; qi < NP; qi++) QA[qi * 4 + 3] = 1;
+  gl.uniform4fv(uQ, QA); gl.uniform3fv(uO, OA);
   var uM = gl.getUniformLocation(prog, 'uM'), uD = gl.getUniformLocation(prog, 'uD'), uF = gl.getUniformLocation(prog, 'uF'), uA = gl.getUniformLocation(prog, 'uA');
   /* #0033DD in linear light */
   gl.uniform3f(gl.getUniformLocation(prog, 'uBase'), 0.0, Math.pow(0x33 / 255, 2.2), Math.pow(0xdd / 255, 2.2));
@@ -912,6 +950,39 @@
   var M0 = mul(axisAngle(1, 0, 0, 0.6155), axisAngle(0, 1, 0, -Math.PI / 4));
   var axT = [1, 0, 0], flip = 0, nextFlip = 9;
   var U = [1, 0, 0, 0, 1, 0, 0, 0, 1], spin = [0, 0, 0], drag = null, PX = 0.009;
+  /* scatter: each piece has its own spring (s, v), tumble axis, tumble angle, flight distance and direction */
+  var cur = null, lastMove = -9, pull = 0, FF = 1 / Math.tan(15 * Math.PI / 180);
+  pieces.forEach(function (pc) {
+    var u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, r = Math.sqrt(1 - u * u);
+    pc.ax = [r * Math.cos(a), r * Math.sin(a), u]; pc.th = (1.4 + Math.random() * 1.8) * (Math.random() < 0.5 ? -1 : 1);
+    pc.m = 0.5 + Math.random() * 0.45; pc.k = 0.85 + Math.random() * 0.3; pc.s = 0; pc.v = 0; pc.d = null;
+  });
+  function scatter(M, dt, D) {
+    var act = !still && cur && (now() - lastMove < 0.45) ? 1 : 0, A = W / H, sum = 0;
+    for (var i = 0; i < NP; i++) {
+      var pc = pieces[i], c = pc.c;
+      var w = [M[0] * c[0] + M[1] * c[1] + M[2] * c[2], M[3] * c[0] + M[4] * c[1] + M[5] * c[2], M[6] * c[0] + M[7] * c[1] + M[8] * c[2]];
+      var T = 0, dir = norm([w[0], w[1], w[2] * 0.6 + 0.25]);
+      if (act) {
+        var dd = D - w[2], sx = w[0] * FF / A / dd, sy = w[1] * FF / dd, ax = sx - cur[0], ay = sy - cur[1], r2 = ax * ax + ay * ay;
+        T = 0.3 + 0.7 * Math.exp(-r2 / (2 * 0.42 * 0.42));   /* the pieces near the cursor fly furthest */
+        dir = norm(add(mulv(dir, 0.8), mulv(norm([ax, ay, 0.0001]), 0.9)));
+      }
+      pc.d = pc.d ? norm(add(mulv(pc.d, 1 - Math.min(1, dt * 5)), mulv(dir, Math.min(1, dt * 5)))) : dir;
+      /* a quick burst out; a softer spring with a little bounce back in */
+      var out = T > pc.s, k = (out ? 95 : 26) * pc.k, cd = 2 * (out ? 0.9 : 0.5) * Math.sqrt(k);
+      pc.v += (k * (T - pc.s) - cd * pc.v) * dt; pc.s += pc.v * dt;
+      if (pc.s < -0.06) { pc.s = -0.06; pc.v = 0; }
+      if (!act && Math.abs(pc.s) < 0.0005 && Math.abs(pc.v) < 0.001) { pc.s = 0; pc.v = 0; }
+      var h = pc.th * pc.s / 2, sn = Math.sin(h);
+      QA[i * 4] = pc.ax[0] * sn; QA[i * 4 + 1] = pc.ax[1] * sn; QA[i * 4 + 2] = pc.ax[2] * sn; QA[i * 4 + 3] = Math.cos(h);
+      var o = mulv(pc.d, pc.m * pc.s);
+      OA[i * 3] = o[0]; OA[i * 3 + 1] = o[1]; OA[i * 3 + 2] = o[2];
+      sum += Math.max(0, pc.s);
+    }
+    gl.uniform4fv(uQ, QA); gl.uniform3fv(uO, OA);
+    return sum / NP;
+  }
 
   var W = 0, H = 0, last = 0;
   function size_() {
@@ -940,6 +1011,9 @@
       else spin = [0, 0, 0];
     }
     M = mul(U, M);
+    var D = DIST + pull * 2.4;   /* the camera eases back while the pieces are out */
+    pull += (scatter(M, dt, D) - pull) * Math.min(1, dt * 4);
+    gl.uniform1f(uD, D);
     /* GLSL mat3 is column-major: pass the transpose */
     gl.uniformMatrix3fv(uM, false, new Float32Array([M[0], M[3], M[6], M[1], M[4], M[7], M[2], M[5], M[8]]));
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -953,7 +1027,7 @@
     if (!t0) t0 = ms;
     draw((ms - t0) / 1000);
     if (!shown) { shown = true; box.classList.add('is-3d', 'is-on'); }
-    if (!still || drag || len(spin)) raf = requestAnimationFrame(loop);
+    if (!still || drag || len(spin) || pull > 0.001) raf = requestAnimationFrame(loop);
   }
   function kick() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop); }
   function redo() { W = 0; kick(); }
@@ -967,6 +1041,16 @@
     if (box.setPointerCapture) try { box.setPointerCapture(e.pointerId); } catch (err) {}
     kick();
   });
+  function track(e) {   /* the cursor in the canvas' clip space; any movement over the cube scatters it */
+    var r = box.getBoundingClientRect();
+    if (!r.width) return;
+    cur = [(e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2];
+    lastMove = now();
+    kick();
+  }
+  box.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' || drag) track(e); });
+  box.addEventListener('pointerleave', function () { if (!drag) cur = null; });
+  box.addEventListener('pointerdown', track);
   box.addEventListener('pointermove', function (e) {
     if (!drag) return;
     var dx = e.clientX - drag.x, dy = e.clientY - drag.y, tt = now(), dd = Math.max(0.008, tt - drag.t);
