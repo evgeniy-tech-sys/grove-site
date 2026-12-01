@@ -2159,3 +2159,32 @@ html .btn-ghost:hover,html .btn-ghost:focus-visible{background:color-mix(in srgb
 }
 @media (min-width:1280px) and (max-width:1439px){html .foot-top{gap:40px}}
 @media (min-width:1440px){html .foot-top{gap:64px}html .foot-links{flex-wrap:nowrap}}
+
+/* the step hint (e.g. "Passport or ID card, about 10 minutes") in the brand green with its icon */
+html .step .step-hint{color:#4fcb9d}
+html .step .step-hint svg{color:#4fcb9d;stroke:currentColor}
+html:root[data-theme="light"] .step .step-hint,html:root[data-theme="light"] .step .step-hint svg{color:#167a56}
+@media (prefers-color-scheme:light){html:root:not([data-theme="dark"]) .step .step-hint,html:root:not([data-theme="dark"]) .step .step-hint svg{color:#167a56}}
+
+/* facts strip: each value starts with a capital letter (all languages), icons a little larger */
+html .hero .facts b::first-letter{text-transform:uppercase}
+html .hero .facts .fact-ic{width:28px;height:28px}
+
+/* steps: more room between the icon and the title */
+html .step .step-ico{margin-bottom:48px}
+html .step .step-ico + h3,html .step h3{margin-top:0}
+
+/* step numbers twice as large */
+html .step .step-n{font-size:24px;line-height:1;top:22px;right:24px}
+
+/* facts strip: the grey part is the same size as the value and sits on the same line */
+html .hero .facts li{align-items:baseline;flex-wrap:wrap;gap:0 8px}
+html .hero .facts .fact-ic{align-self:center}
+html .hero .facts b,html .hero .facts span{font-size:18px;line-height:1.3;align-self:baseline;font-weight:400}
+html .hero .facts span{color:var(--muted)}
+@media (max-width:1079px){
+  html .hero .facts{grid-template-columns:1fr}
+  html .hero .facts li{box-shadow:0 -1px 0 var(--line)}
+}
+@media (max-width:1279px){html .hero .facts b,html .hero .facts span{font-size:16px}}
+@media (max-width:399px){html .hero .facts li{padding-inline:14px;gap:0 6px}html .hero .facts b,html .hero .facts span{font-size:15px}}
