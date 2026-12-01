@@ -2373,3 +2373,19 @@ html body .result .res-label,html body .result .res-total,html body .result .res
 html body .result .res-big,html body .result dd{color:#fff}
 /* the calculator's running light round the border: blue fading to a bright blue tip */
 html .calc::after{background:conic-gradient(from var(--calc-a),transparent 0deg,transparent 160deg,rgba(47,75,255,.12) 230deg,rgba(47,75,255,.4) 290deg,rgba(91,123,255,.8) 335deg,rgba(150,175,255,.9) 345deg,transparent 360deg)}
+
+/* the first screen's headline: Onest Bold, with a band of light sweeping across it every few seconds
+   (a shimmer, after Spell UI's "Shimmer Text"): the text is painted by a gradient clipped to the glyphs,
+   a muted base with a bright core that slides from left to right, then rests */
+html .hero h1{font-weight:700;letter-spacing:-.035em;
+  --sh-base:#c9cde3;--sh-edge:#8da6ff;--sh-core:#ffffff;
+  background:linear-gradient(110deg,var(--sh-base) 0%,var(--sh-base) 42%,var(--sh-edge) 47%,var(--sh-core) 50%,var(--sh-edge) 53%,var(--sh-base) 58%,var(--sh-base) 100%);
+  background-size:250% 100%;background-position:100% 0;
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  padding-bottom:.08em;margin-bottom:-.08em;   /* room for the descenders inside the painted box */
+  animation:holo-shimmer 5s cubic-bezier(.45,.05,.35,1) infinite}
+html:root[data-theme="light"] .hero h1{--sh-base:#12142a;--sh-edge:#6f8cff;--sh-core:#2f5cff}
+@media (prefers-color-scheme:light){html:root:not([data-theme="dark"]) .hero h1{--sh-base:#12142a;--sh-edge:#6f8cff;--sh-core:#2f5cff}}
+@keyframes holo-shimmer{0%{background-position:100% 0}55%,100%{background-position:0% 0}}
+html .hero h1::selection{-webkit-text-fill-color:#fff;background:#2f5cff}
+@media (prefers-reduced-motion:reduce){html .hero h1{animation:none;background:none;color:var(--ink);-webkit-text-fill-color:currentColor}}
