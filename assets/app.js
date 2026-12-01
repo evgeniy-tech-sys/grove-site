@@ -443,171 +443,105 @@
   });
 })();
 
-/* "schema" style only: a line grid behind the hero with a few lit emerald traces.
-   The grid and traces are drawn once (and again on resize or theme change); the traces stay still. Colours come from CSS (--sc-grid, --sc-cross, --sc-trace,
-   --sc-node, --sc-pulse). Pulses stop off-screen, in hidden tabs and under reduced motion. */
+/* "schema" style: the first screen's backdrop, an ASCII flow field (after "Background ASCII Flow").
+   A grid of short strokes | / - \ is laid over the hero; each stroke turns with a slowly drifting
+   flow (smooth 3D value noise over x, y and time) and fades in and out with a second noise layer,
+   so only a scatter of strokes is visible at a time. A few strokes take the brand green; strokes
+   near the pointer brighten. Stops off-screen and in hidden tabs; reduced motion draws one still frame. */
 (function () {
   'use strict';
-
   var canvas = document.querySelector('canvas.flute');
   if (!canvas) return;
   var host = canvas.parentElement;
   var ctx = canvas.getContext('2d');
   if (!ctx) return;
-  var still = true;   /* the grid stays still: no pulses along the traces (kept in code for a later decision) */
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var W = 0, H = 0, dpr = 1, cell = 56, traces = [], crosses = [], col = {};
-  var grid = document.createElement('canvas');   /* the static layer, drawn once per size/theme */
-  var gctx = grid.getContext('2d');
-
-  function rng(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
-
-  function readColours() {
-    var cs = getComputedStyle(canvas);
-    col = {
-      grid: cs.getPropertyValue('--sc-grid').trim() || 'rgba(255,255,255,.05)',
-      cross: cs.getPropertyValue('--sc-cross').trim() || 'rgba(255,255,255,.2)',
-      trace: cs.getPropertyValue('--sc-trace').trim() || 'rgba(53,199,149,.4)',
-      node: cs.getPropertyValue('--sc-node').trim() || '#35c795',
-      pulse: cs.getPropertyValue('--sc-pulse').trim() || '116,224,187'
-    };
+  /* smooth value noise */
+  function hash(x, y, z) { var h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return h - Math.floor(h); }
+  function fade(t) { return t * t * (3 - 2 * t); }
+  function noise(x, y, z) {
+    var xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi;
+    var u = fade(xf), v = fade(yf), w = fade(zf);
+    function L(a, b, t) { return a + (b - a) * t; }
+    return L(L(L(hash(xi, yi, zi), hash(xi + 1, yi, zi), u), L(hash(xi, yi + 1, zi), hash(xi + 1, yi + 1, zi), u), v),
+             L(L(hash(xi, yi, zi + 1), hash(xi + 1, yi, zi + 1), u), L(hash(xi, yi + 1, zi + 1), hash(xi + 1, yi + 1, zi + 1), u), v), w);
   }
 
-  /* Boxes the traces must not cross: the copy and the facts, plus a margin. The rate card is opaque, so traces may run behind it. */
-  function keepOut() {
-    var hr = host.getBoundingClientRect(), out = [];
-    host.querySelectorAll('.hero-copy, .facts').forEach(function (el) {
-      var b = el.getBoundingClientRect();
-      if (b.width && b.height) out.push([b.left - hr.left - 20, b.top - hr.top - 20, b.right - hr.left + 20, b.bottom - hr.top + 20]);
-    });
-    return out;
-  }
-  function hits(a, b, boxes) {
-    var x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]);
-    for (var i = 0; i < boxes.length; i++) { var q = boxes[i]; if (x1 >= q[0] && x0 <= q[2] && y1 >= q[1] && y0 <= q[3]) return true; }
-    return false;
-  }
-
-  /* A trace walks the grid in straight runs with right-angle turns, like a circuit path,
-     and only through the empty parts of the hero. */
-  function buildTraces() {
-    var r = rng(7 + Math.round(W / 100));
-    var cols = Math.floor(W / cell), rows = Math.floor(H / cell);
-    var want = W < 768 ? 3 : 8, boxes = keepOut();
-    traces = []; crosses = [];
-    for (var tries = 0; tries < 1500 && traces.length < want; tries++) {
-      var x = Math.floor(r() * (cols + 1)), y = Math.floor(r() * rows);
-      var pts = [[x * cell, y * cell]], horiz = r() > 0.5, ok = !hits(pts[0], pts[0], boxes);
-      var segs = 2 + Math.floor(r() * 3);
-      for (var s = 0; s < segs && ok; s++) {
-        var len = 1 + Math.floor(r() * 3);
-        if (horiz) x += (r() > 0.5 ? 1 : -1) * len; else y += (r() > 0.5 ? 1 : -1) * len;
-        if (x < 0 || x > cols || y < 0 || y >= rows) { ok = false; break; }
-        var p = [x * cell, y * cell];
-        if (hits(pts[pts.length - 1], p, boxes)) { ok = false; break; }
-        pts.push(p); horiz = !horiz;
-      }
-      if (!ok || pts.length < 3) continue;
-      var total = 0, lens = [];
-      for (var i = 1; i < pts.length; i++) { var l = Math.abs(pts[i][0] - pts[i - 1][0]) + Math.abs(pts[i][1] - pts[i - 1][1]); lens.push(l); total += l; }
-      traces.push({ pts: pts, lens: lens, total: total, phase: r(), speed: 50 + r() * 40 });
-    }
-    for (var c = 0, ct = 0; c < (W < 768 ? 5 : 14) && ct < 200; ct++) {
-      var q = [Math.floor(r() * cols) * cell, (1 + Math.floor(r() * (rows - 1))) * cell];
-      if (!hits(q, q, boxes)) { crosses.push(q); c++; }
-    }
-  }
-
-  function drawStatic() {
-    gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    gctx.clearRect(0, 0, W, H);
-    gctx.lineWidth = 1;
-    gctx.strokeStyle = col.grid;
-    gctx.beginPath();
-    for (var x = 0.5; x <= W; x += cell) { gctx.moveTo(x, 0); gctx.lineTo(x, H); }
-    for (var y = 0.5; y <= H; y += cell) { gctx.moveTo(0, y); gctx.lineTo(W, y); }
-    gctx.stroke();
-    gctx.strokeStyle = col.cross;
-    gctx.beginPath();
-    crosses.forEach(function (p) { gctx.moveTo(p[0] - 4, p[1] + .5); gctx.lineTo(p[0] + 5, p[1] + .5); gctx.moveTo(p[0] + .5, p[1] - 4); gctx.lineTo(p[0] + .5, p[1] + 5); });
-    gctx.stroke();
-    traces.forEach(function (t) {
-      gctx.strokeStyle = col.trace;
-      gctx.lineWidth = 1.5;
-      gctx.beginPath();
-      gctx.moveTo(t.pts[0][0] + .5, t.pts[0][1] + .5);
-      for (var i = 1; i < t.pts.length; i++) gctx.lineTo(t.pts[i][0] + .5, t.pts[i][1] + .5);
-      gctx.stroke();
-      gctx.fillStyle = col.node;
-      [t.pts[0], t.pts[t.pts.length - 1]].forEach(function (p) { gctx.fillRect(p[0] - 3, p[1] - 3, 7, 7); });
-      for (var k = 1; k < t.pts.length - 1; k++) { gctx.fillRect(t.pts[k][0] - 1.5, t.pts[k][1] - 1.5, 4, 4); }
-    });
-  }
-
-  function pointAt(t, d) {
-    for (var i = 0; i < t.lens.length; i++) {
-      if (d <= t.lens[i]) {
-        var a = t.pts[i], b = t.pts[i + 1], f = t.lens[i] ? d / t.lens[i] : 0;
-        return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
-      }
-      d -= t.lens[i];
-    }
-    return t.pts[t.pts.length - 1];
-  }
-
-  function frame(ms) {
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(grid, 0, 0);
-    if (still) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var s = ms / 1000;
-    traces.forEach(function (t) {
-      var cycle = t.total + 160;   /* a short rest at the end of each pass */
-      var head = ((s * t.speed) + t.phase * cycle) % cycle;
-      if (head > t.total) return;
-      var tail = Math.max(0, head - 36);
-      var a = pointAt(t, tail), b = pointAt(t, head);
-      var g = ctx.createLinearGradient(a[0], a[1], b[0], b[1]);
-      g.addColorStop(0, 'rgba(' + col.pulse + ',0)');
-      g.addColorStop(1, 'rgba(' + col.pulse + ',.95)');
-      ctx.strokeStyle = g;
-      ctx.lineWidth = 2;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(a[0] + .5, a[1] + .5);
-      for (var d = tail + 4; d < head; d += 4) { var p = pointAt(t, d); ctx.lineTo(p[0] + .5, p[1] + .5); }
-      ctx.lineTo(b[0] + .5, b[1] + .5);
-      ctx.stroke();
-    });
-  }
-
-  function resize() {
+  var W = 0, H = 0, dpr = 1, cell = 16, cols = 0, rows = 0, ink = '#eef1f0', acc = '#4fcb9d';
+  var mx = -1e4, my = -1e4, hx = 0, hy = 0, hr = 0;
+  function size() {
     var r = host.getBoundingClientRect();
     W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    cell = W < 768 ? 40 : 56;
-    canvas.width = grid.width = Math.round(W * dpr);
-    canvas.height = grid.height = Math.round(H * dpr);
-    readColours(); buildTraces(); drawStatic(); frame(performance.now());
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    cell = W < 768 ? 20 : 22;
+    cols = Math.ceil(W / cell); rows = Math.ceil(H / cell);
+    var cs = getComputedStyle(canvas);
+    ink = cs.getPropertyValue('--ink').trim() || ink;
+    acc = cs.getPropertyValue('--sc-node').trim() || acc;
+    /* the "holo" variant keeps the strokes away from its object */
+    var holo = host.querySelector('.holo'), hb = holo && holo.offsetWidth ? holo.getBoundingClientRect() : null;
+    if (hb) { hx = hb.left - r.left + hb.width / 2; hy = hb.top - r.top + hb.height / 2; hr = Math.min(hb.width, hb.height) * 0.5; } else hr = 0;
   }
 
-  var raf = 0, visible = true;
-  function loop(ms) { frame(ms); raf = (visible && !document.hidden && !still) ? requestAnimationFrame(loop) : 0; }
-  function kick() { if (!raf && visible && !document.hidden && !still) raf = requestAnimationFrame(loop); }
+  function draw(t) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineCap = 'round';
+    var s = 0.05, tt = t * 0.1, len = cell * 0.24;
+    var dim = new Path2D(), mid = new Path2D(), lit = new Path2D(), green = new Path2D();
+    for (var j = 0; j < rows; j++) {
+      for (var i = 0; i < cols; i++) {
+        var x = i * cell + cell / 2, y = j * cell + cell / 2;
+        var dx = x - mx, dy = y - my, near = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy) / 170);
+        /* a sparse scatter: each cell shows a stroke with a small chance that drifts with the flow */
+        var density = 0.07 + 0.16 * noise(i * 0.08 + 31.7, j * 0.08 + 7.3, tt);
+        var r0 = hash(i, j, 1.7);
+        if (r0 > density + near * 0.5) continue;
+        if (hr) { var ex = (x - hx) / hr, ey = (y - hy) / hr, e = ex * ex + ey * ey; if (e < 1 && hash(i, j, 9.1) > e * e) continue; }
+        /* each stroke breathes in and out on its own phase */
+        var vis = 0.5 + 0.5 * Math.sin(t * (0.6 + hash(i, j, 5.3) * 0.9) + r0 * 40);
+        vis = Math.max(vis, near);
+        if (vis < 0.08) continue;
+        var a = noise(i * s, j * s, tt) * Math.PI * 2.2 + Math.PI / 2;  /* the flow direction, leaning upright */
+        if (near > 0) a = a * (1 - near) + Math.atan2(dy, dx) * near;
+        var c = Math.cos(a) * len, sn = Math.sin(a) * len;
+        var path = hash(i, j, 3.1) > 0.9 ? green : vis > 0.75 ? lit : vis > 0.4 ? mid : dim;
+        path.moveTo(x - c, y - sn); path.lineTo(x + c, y + sn);
+      }
+    }
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = ink;
+    ctx.globalAlpha = 0.22; ctx.stroke(dim);
+    ctx.globalAlpha = 0.45; ctx.stroke(mid);
+    ctx.globalAlpha = 0.8; ctx.stroke(lit);
+    ctx.globalAlpha = 0.9; ctx.strokeStyle = acc; ctx.stroke(green);
+    ctx.globalAlpha = 1;
+  }
 
-  resize();
+  var raf = 0, t0 = 0, last = 0, visible = true;
+  function loop(ms) {
+    raf = 0;
+    if (!visible || document.hidden) return;
+    if (!t0) t0 = ms;
+    if (ms - last > 33) { draw((ms - t0) / 1000); last = ms; }
+    if (!still) raf = requestAnimationFrame(loop);
+  }
+  function kick() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop); }
+  function redo() { size(); last = 0; kick(); }
+  size();
   canvas.classList.add('is-on'); host.classList.add('has-flute');
   var rt = 0;
-  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(resize, 120); });
-  document.addEventListener('visibilitychange', kick);
-  if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (e) { visible = e[0].isIntersecting; kick(); }).observe(host);
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(redo, 120); });
+  if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+    host.addEventListener('pointermove', function (e) { var r = host.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
+    host.addEventListener('pointerleave', function () { mx = my = -1e4; });
   }
-  /* Theme switches (system or the page's own toggle) change the colours: redraw the static layer. */
-  function retheme() { readColours(); drawStatic(); frame(performance.now()); }
-  if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); (mq.addEventListener ? mq.addEventListener('change', retheme) : mq.addListener(retheme)); }
-  new MutationObserver(retheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  document.addEventListener('visibilitychange', kick);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; kick(); }).observe(host);
+  new MutationObserver(redo).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); (mq.addEventListener ? mq.addEventListener('change', redo) : mq.addListener(redo)); }
   kick();
 })();
 
@@ -824,4 +758,301 @@
     if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); (mq.addEventListener ? mq.addEventListener('change', redo) : mq.addListener(redo)); }
   }
   Array.prototype.forEach.call(arts, setup);
+})();
+
+/* "holo" style: the first screen's object, a glyph sculpture (after the reference screen recording).
+   A solid object is ray-marched into a grid of letters: lit faces are set in the ink colour as a
+   running word, half-lit faces in the brand green, the dark side thins out to small dots. The object
+   turns and melts from one form into the next: the Grove logo becomes the turning Earth and back again. Stops off-screen and in hidden tabs; reduced motion draws one still frame. */
+(function () {
+  'use strict';
+  var box = document.querySelector('.holo');
+  var canvas = box && box.querySelector('canvas');
+  if (!canvas || !window.requestAnimationFrame) return;
+  var ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  box.classList.add('is-glyph');
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var sqrt = Math.sqrt, abs = Math.abs, max = Math.max, min = Math.min;
+
+  function len2(x, y) { return sqrt(x * x + y * y); }
+  function len3(x, y, z) { return sqrt(x * x + y * y + z * z); }
+  function rbox(px, py, pz, b, r) {
+    var qx = abs(px) - b + r, qy = abs(py) - b + r, qz = abs(pz) - b + r;
+    return len3(max(qx, 0), max(qy, 0), max(qz, 0)) + min(max(qx, max(qy, qz)), 0) - r;
+  }
+  function extrude(d2, z, h) { var wx = d2, wy = abs(z) - h; return min(max(wx, wy), 0) + len2(max(wx, 0), max(wy, 0)); }
+  function cylZ(x, y, z, r, h) { return extrude(len2(x, y) - r, z, h); }
+  function torus(x, y, z, R, r) { var q = len2(x, z) - R; return len2(q, y) - r; }
+
+  /* the sprout from the logo as a polyline in object units */
+  var SP = [];
+  (function () {
+    function cub(p0, p1, p2, p3, n, out) {
+      for (var i = 0; i <= n; i++) {
+        var t = i / n, u = 1 - t;
+        out.push([u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
+                  u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]);
+      }
+    }
+    var arch = [];
+    cub([8, 19], [8, 14], [11, 10], [14, 8], 6, arch);
+    var right = []; cub([14, 8], [17, 10], [20, 14], [20, 19], 6, right); right.shift();
+    arch = arch.concat(right);
+    function m(p) { return [(p[0] - 14) / 5.2, -(p[1] - 14.5) / 5.2]; }
+    for (var i = 0; i < arch.length - 1; i++) SP.push(m(arch[i]).concat(m(arch[i + 1])));
+    SP.push(m([14, 9]).concat(m([14, 21])));
+  })();
+  function sprout2(x, y) {   /* distance to the sprout strokes in the x-y plane */
+    var d = 1e9;
+    for (var i = 0; i < SP.length; i++) {
+      var s = SP[i], bx = s[2] - s[0], by = s[3] - s[1], ax = x - s[0], ay = y - s[1];
+      var h = max(0, min(1, (ax * bx + ay * by) / (bx * bx + by * by)));
+      var dx = ax - bx * h, dy = ay - by * h, q = dx * dx + dy * dy;
+      if (q < d) d = q;
+    }
+    return sqrt(d);
+  }
+
+  var GT = 0;   /* the globe's own spin, set every frame */
+  /* a coarse land map: 72 x 36 cells of 5 degrees, rows from the north, each row a list of [from, to] columns */
+  var LANDROWS = [
+    [], [[16, 22], [24, 32]], [[12, 21], [22, 32], [39, 39], [55, 58]],
+    [[4, 8], [10, 21], [25, 31], [40, 42], [48, 71]],
+    [[3, 8], [8, 24], [26, 30], [32, 32], [38, 44], [44, 71]],
+    [[3, 8], [9, 16], [20, 24], [37, 42], [42, 70]],
+    [[10, 17], [21, 24], [35, 35], [38, 40], [41, 67], [68, 68]],
+    [[10, 24], [35, 36], [36, 63], [64, 64]],
+    [[11, 23], [35, 44], [44, 62], [64, 64]],
+    [[11, 22], [34, 36], [38, 41], [41, 61], [64, 64]],
+    [[11, 20], [34, 38], [41, 44], [44, 60], [61, 61], [63, 63]],
+    [[12, 19], [34, 42], [43, 47], [48, 60]],
+    [[13, 16], [19, 19], [33, 42], [43, 47], [48, 59]],
+    [[15, 16], [20, 20], [32, 43], [44, 47], [50, 53], [54, 58]],
+    [[17, 18], [32, 43], [44, 46], [50, 52], [55, 57], [60, 60]],
+    [[18, 19], [32, 45], [51, 51], [55, 57], [60, 60]],
+    [[20, 24], [33, 45], [52, 52], [56, 56]],
+    [[20, 26], [37, 44], [56, 59]],
+    [[20, 27], [38, 43], [56, 57], [59, 60], [63, 65]],
+    [[20, 28], [38, 43], [57, 58], [64, 65]],
+    [[20, 28], [38, 43], [45, 45], [62, 64]],
+    [[22, 27], [38, 43], [45, 45], [60, 65]],
+    [[22, 27], [38, 43], [45, 45], [58, 66]],
+    [[22, 26], [39, 42], [58, 66]],
+    [[21, 25], [39, 41], [59, 65]],
+    [[21, 24], [64, 65], [71, 71]],
+    [[21, 23], [65, 65], [70, 70]],
+    [[21, 22]], [[21, 21]], [], [], [], [],
+    [[0, 71]], [[0, 71]], [[0, 71]]
+  ];
+  var LAND = new Uint8Array(72 * 36);
+  LANDROWS.forEach(function (row, j) { row.forEach(function (r) { for (var i = r[0]; i <= r[1]; i++) LAND[j * 72 + i] = 1; }); });
+  function landCell(i, j) { j = j < 0 ? 0 : j > 35 ? 35 : j; i = ((i % 72) + 72) % 72; return LAND[j * 72 + i]; }
+  function landAt(x, y, z) {   /* 0 sea .. 1 land, smoothed between cells; the globe turns by GT */
+    var cg = Math.cos(GT), sg = Math.sin(GT), gx = x * cg - z * sg, gz = x * sg + z * cg;
+    var r = len3(x, y, z) || 1;
+    var lat = Math.asin(max(-1, min(1, y / r))) * 180 / Math.PI, lon = Math.atan2(gz, gx) * 180 / Math.PI;
+    var fx = (lon + 180) / 5 - 0.5, fy = (90 - lat) / 5 - 0.5, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j;
+    var a = landCell(i, j) + (landCell(i + 1, j) - landCell(i, j)) * u;
+    var b = landCell(i, j + 1) + (landCell(i + 1, j + 1) - landCell(i, j + 1)) * u;
+    var l = a + (b - a) * v;
+    return l < 0.35 ? 0 : l > 0.65 ? 1 : (l - 0.35) / 0.3;
+  }
+  var SHAPES = [
+    function (x, y, z) {   /* the logo: the sprout on its own, large, with depth */
+      return extrude(sprout2(x / 0.92, y / 0.92) * 0.92 - 0.155, z, 0.2) - 0.03;   /* 2.6 units tall, as tall as the globe */
+    },
+    function (x, y, z) {   /* the Earth: land raised a little above the sea, turning */
+      var r = len3(x, y, z);
+      return r - 1.27 - 0.035 * landAt(x, y, z);
+    }
+  ];
+  var HOLD = 3.4, MORPH = 1.4, CYC = HOLD + MORPH;
+  function sdf(x, y, z, A, B, m) {
+    var a = SHAPES[A](x, y, z);
+    return m > 0 ? a + (SHAPES[B](x, y, z) - a) * m : a;
+  }
+
+  var cw = 8, ch = 10, cols = 0, rows = 0, dpr = 1, W = 0, H = 0, ink = '#eef1f0', acc = '#4fcb9d';
+  function size() {
+    var r = box.getBoundingClientRect();
+    if (!r.width) return false;
+    W = r.width; H = r.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    cw = W < 400 ? 5.5 : 6; ch = cw * 1.3;
+    cols = Math.floor(W / cw); rows = Math.floor(H / ch);
+    var cs = getComputedStyle(box);
+    ink = cs.getPropertyValue('--ink').trim() || ink;
+    acc = cs.getPropertyValue('--sc-node').trim() || acc;
+    return true;
+  }
+  var LX = -0.5, LY = 0.55, LZ = -0.67;   /* key light from the upper left, from the viewer's side */
+  var WORD = 'grove', wl = WORD.length;
+
+  function draw(t) {
+    if (!cols && !size()) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    var ph = t % (CYC * SHAPES.length), A = Math.floor(ph / CYC), B = (A + 1) % SHAPES.length, f = ph - A * CYC;
+    var m = f < HOLD ? 0 : (f - HOLD) / MORPH; m = m * m * (3 - 2 * m);
+    var ay = Math.sin(t * 0.4) * 0.55, ax = 0.18 + Math.sin(t * 0.3) * 0.1;   /* a sway, so the logo always shows its face */
+    GT = t * 0.5;
+    var logo = (A === 0 ? 1 - m : 0) + (B === 0 ? m : 0) > 0.5;
+    var cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
+    var k = 3.15 / Math.min(W, H);
+    var ly1 = LY * cx - LZ * sx, lz1 = LY * sx + LZ * cx;
+    var lx = LX * cy + lz1 * sy, ly = ly1, lz = -LX * sy + lz1 * cy;
+    var R = 1.6;
+    var G = [[], [], [], [], []];
+    for (var j = 0; j < rows; j++) {
+      for (var i = 0; i < cols; i++) {
+        var u = ((i + 0.5) * cw - W / 2) * k, v = (H / 2 - (j + 0.5) * ch) * k, r2 = u * u + v * v;
+        if (r2 > R * R) continue;
+        var z = -sqrt(R * R - r2), zEnd = -z, hit = false, d, px = 0, py = 0, pz = 0;
+        for (var s = 0; s < 36; s++) {
+          var y1 = v * cx - z * sx, z1 = v * sx + z * cx;
+          px = u * cy + z1 * sy; py = y1; pz = -u * sy + z1 * cy;
+          d = sdf(px, py, pz, A, B, m);
+          if (d < 0.006) { hit = true; break; }
+          z += d * 0.9; if (z > zEnd) break;
+        }
+        if (!hit) continue;
+        var e = 0.012;
+        var nx = sdf(px + e, py, pz, A, B, m) - sdf(px - e, py, pz, A, B, m);
+        var ny = sdf(px, py + e, pz, A, B, m) - sdf(px, py - e, pz, A, B, m);
+        var nz = sdf(px, py, pz + e, A, B, m) - sdf(px, py, pz - e, A, B, m);
+        var nl = len3(nx, ny, nz) || 1;
+        var b = 0.12 + 0.88 * Math.max(0, (nx * lx + ny * ly + nz * lz) / nl);
+        var grp = b < 0.18 ? 0 : b < 0.3 ? 1 : b < 0.45 ? 2 : b < 0.66 ? 3 : 4;
+        if (!logo) {   /* the Earth: land in letters, the sea in small green dots */
+          if (landAt(px, py, pz) < 0.5) grp = b < 0.25 ? 0 : 1;
+          else if (grp < 2) grp = 2;
+        }
+        if (logo) grp = b < 0.18 ? 1 : abs(pz) > 0.19 ? 4 : 3;   /* the sprout's faces in the ink colour, its sides in green */
+        G[grp].push(i * cw + cw / 2, j * ch + ch / 2, (i + j * 3) % wl);
+      }
+    }
+    ctx.font = '600 ' + (cw + 1.5) + 'px ui-monospace,"SFMono-Regular","SF Mono",Menlo,Consolas,monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var LOOK = [[ink, 0.35, true], [acc, 0.7, true], [acc, 0.75, false], [acc, 1, false], [ink, 1, false]];
+    for (var q = 0; q < 5; q++) {
+      var L = G[q]; if (!L.length) continue;
+      ctx.fillStyle = LOOK[q][0]; ctx.globalAlpha = LOOK[q][1];
+      var dot = LOOK[q][2];
+      for (var n = 0; n < L.length; n += 3) {
+        if (dot) ctx.fillRect(L[n] - 0.7, L[n + 1] - 0.7, 1.4, 1.4);
+        else ctx.fillText(WORD.charAt(L[n + 2]), L[n], L[n + 1]);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  var raf = 0, t0 = 0, last = 0, visible = true;
+  function loop(ms) {
+    raf = 0;
+    if (!visible || document.hidden) return;
+    if (!t0) t0 = ms;
+    if (ms - last > 45) { draw(still ? 1.2 : (ms - t0) / 1000); last = ms; }
+    if (!still) raf = requestAnimationFrame(loop);
+  }
+  function kick() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop); }
+  function redo() { cols = 0; last = 0; kick(); }
+  box.classList.add('is-on');
+  window.addEventListener('resize', redo);
+  document.addEventListener('visibilitychange', kick);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; kick(); }).observe(box);
+  new MutationObserver(redo).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); (mq.addEventListener ? mq.addEventListener('change', redo) : mq.addListener(redo)); }
+  kick();
+})();
+
+/* "holo" style: the first screen's backdrop, a sparse field of the same running word as the object.
+   Letters fade in and out with a slowly drifting noise; the field is densest at the top and thins
+   out towards the bottom, and keeps clear of the object. Stops off-screen and in hidden tabs;
+   reduced motion draws one still frame. */
+(function () {
+  'use strict';
+  var hero = document.querySelector('.hero');
+  if (!hero || !document.querySelector('.holo') || !window.requestAnimationFrame) return;
+  var canvas = document.createElement('canvas');
+  canvas.className = 'holo-bg'; canvas.setAttribute('aria-hidden', 'true');
+  hero.insertBefore(canvas, hero.firstChild);
+  var ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function hash(x, y, z) { var h = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453; return h - Math.floor(h); }
+  function fade(t) { return t * t * (3 - 2 * t); }
+  function noise(x, y, z) {
+    var xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z), xf = x - xi, yf = y - yi, zf = z - zi;
+    var u = fade(xf), v = fade(yf), w = fade(zf);
+    function L(a, b, t) { return a + (b - a) * t; }
+    return L(L(L(hash(xi, yi, zi), hash(xi + 1, yi, zi), u), L(hash(xi, yi + 1, zi), hash(xi + 1, yi + 1, zi), u), v),
+             L(L(hash(xi, yi, zi + 1), hash(xi + 1, yi, zi + 1), u), L(hash(xi, yi + 1, zi + 1), hash(xi + 1, yi + 1, zi + 1), u), v), w);
+  }
+
+  var W = 0, H = 0, dpr = 1, cw = 12, ch = 16, cols = 0, rows = 0, ink = '#eef1f0', acc = '#4fcb9d', hx = 0, hy = 0, hr = 0;
+  var WORD = 'grove';
+  function size() {
+    var r = hero.getBoundingClientRect();
+    W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+    cols = Math.ceil(W / cw); rows = Math.ceil(H / ch);
+    var cs = getComputedStyle(hero);
+    ink = cs.getPropertyValue('--ink').trim() || ink;
+    acc = cs.getPropertyValue('--sc-node').trim() || acc;
+    var hb = document.querySelector('.holo').getBoundingClientRect();
+    if (hb.width) { hx = hb.left - r.left + hb.width / 2; hy = hb.top - r.top + hb.height / 2; hr = Math.min(hb.width, hb.height) * 0.48; } else hr = 0;
+  }
+
+  function draw(t) {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = '500 10px ui-monospace,"SFMono-Regular","SF Mono",Menlo,Consolas,monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var tt = t * 0.12, G = [[], [], []];
+    for (var j = 0; j < rows; j++) {
+      var y = j * ch + ch / 2, top = Math.max(0, 1 - y / (H * 0.85));
+      var dens = 0.03 + 0.22 * top * top;               /* dense at the top, sparse lower down */
+      for (var i = 0; i < cols; i++) {
+        var x = i * cw + cw / 2;
+        if (hr) { var ex = (x - hx) / hr, ey = (y - hy) / hr, e = ex * ex + ey * ey; if (e < 1 && hash(i, j, 9.1) > e * e * 0.6) continue; }
+        var n = noise(i * 0.07, j * 0.09, tt);
+        var v = n * 1.25 - 0.25 + (hash(i, j, 1.7) - 0.5) * 0.35;
+        if (v > dens * 2.4) continue;
+        var lvl = 1 - v / (dens * 2.4);
+        var g = hash(i, j, 3.1) > 0.88 ? 2 : lvl > 0.6 ? 1 : 0;
+        G[g].push(x, y, (i + j * 3) % 5);
+      }
+    }
+    var LOOK = [[ink, 0.12], [ink, 0.26], [acc, 0.4]];
+    for (var q = 0; q < 3; q++) {
+      var L = G[q]; if (!L.length) continue;
+      ctx.fillStyle = LOOK[q][0]; ctx.globalAlpha = LOOK[q][1];
+      for (var k = 0; k < L.length; k += 3) ctx.fillText(WORD.charAt(L[k + 2]), L[k], L[k + 1]);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  var raf = 0, t0 = 0, last = 0, visible = true;
+  function loop(ms) {
+    raf = 0;
+    if (!visible || document.hidden) return;
+    if (!t0) t0 = ms;
+    if (ms - last > 60) { draw(still ? 3 : (ms - t0) / 1000); last = ms; }
+    if (!still) raf = requestAnimationFrame(loop);
+  }
+  function kick() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop); }
+  function redo() { size(); last = 0; kick(); }
+  size();
+  canvas.classList.add('is-on');
+  var rt = 0;
+  window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(redo, 120); });
+  document.addEventListener('visibilitychange', kick);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; kick(); }).observe(hero);
+  new MutationObserver(redo).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); (mq.addEventListener ? mq.addEventListener('change', redo) : mq.addListener(redo)); }
+  kick();
 })();

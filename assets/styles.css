@@ -1705,3 +1705,240 @@ html .result .btn-primary:hover,html .final .btn-primary:hover{background:#04140
 .trust-ic3d{width:56px;height:56px;margin:-4px 0 12px -4px}
 .fact-ic{width:36px;height:36px}
 @media (min-width:1080px){.step-ico,.trust-ic3d{width:64px;height:64px}.fact-ic{width:40px;height:40px}}
+
+/* First-screen backdrop: the letter coin, shown softly behind the copy (the old line grid stays off). */
+html .hero .flute{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease;
+  -webkit-mask-image:none;mask-image:none}
+html .hero .flute.is-on{opacity:.8}
+.hero{position:relative}
+.hero > .wrap{position:relative;z-index:1}
+@media (max-width:1079px){html .hero .flute.is-on{opacity:.45}}
+/* Phones: no backdrop coins (they would sit on the facts), and the facts fit the width. */
+@media (max-width:767px){
+  html .hero .flute{display:none}
+  .facts b{font-size:18px;white-space:normal}
+  .facts li{min-width:0}
+}
+
+/* ASCII flow backdrop over the whole first screen, phones included; fades out towards the next section. */
+html .hero .flute{display:block;-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent);mask-image:linear-gradient(to bottom,#000 70%,transparent)}
+html .hero .flute.is-on{opacity:1}
+@media (max-width:767px){html .hero .flute{display:block}html .hero .flute.is-on{opacity:.7}}
+
+/* ==========================================================================
+   Plans: two separate cards of different weight instead of one ruled table.
+   The fixed-term plan leads (wider, first, a green-tinted card); the first row of each
+   plan is its headline figure; the rest is a quiet list; "soon" sits in the corner.
+   ========================================================================== */
+html .plans{display:grid;gap:20px;background:none;border:0;border-radius:0;overflow:visible}
+@media (min-width:900px){html .plans{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:stretch}}
+html .plan{position:relative;display:flex;flex-direction:column;gap:0;padding:28px 24px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
+@media (min-width:768px){html .plan{padding:36px 36px 32px}}
+html .plan-main{order:-1;border-color:color-mix(in srgb,#4fcb9d 55%,transparent);background:linear-gradient(180deg,color-mix(in srgb,#4fcb9d 12%,var(--card)) 0%,var(--card) 60%)}
+html .plan:hover{background-color:var(--card)}
+html .plan h3{margin:0;font-size:24px;font-weight:500;letter-spacing:-.02em}
+html .plan-sub{margin:6px 0 0;color:var(--muted);font-size:16px}
+/* the first row becomes the headline figure */
+html .plan .rows{margin:28px 0 0;border:0}
+html .plan .rows > div:first-child{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:6px;padding:0 0 24px;margin-bottom:8px;border-bottom:1px solid var(--line)}
+html .plan .rows > div:first-child dd{margin:0;font-size:clamp(36px,3.2vw,52px);line-height:1;font-weight:400;letter-spacing:-.03em;color:var(--ink)}
+html .plan-main .rows > div:first-child dd{color:#4fcb9d}
+html .plan .rows > div:first-child dd.tbc{color:var(--muted)}
+html .plan .rows > div:first-child dt{font-size:14px;color:var(--muted)}
+/* the rest: a quiet list */
+html .plan .rows > div + div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px dashed var(--line)}
+html .plan .rows > div + div:last-child{border-bottom:0}
+html .plan .rows dt{font-size:15px;color:var(--muted)}
+html .plan .rows dd{margin:0;font-size:15px;font-weight:500}
+/* action at the foot, full width; "soon" as a corner label */
+html .plan-foot{margin-top:auto;padding-top:24px}
+html .plan-foot .btn{width:100%}
+html .plan .soon-tag{position:absolute;top:28px;right:24px;min-height:0;padding:6px 12px;border:1px solid var(--line-strong);border-radius:999px;font-size:13px;font-weight:500;color:var(--muted)}
+@media (min-width:768px){html .plan .soon-tag{top:36px;right:36px}}
+
+/* ==========================================================================
+   "holo" style, loaded after schema.css.
+   - The first screen keeps the ASCII flow backdrop; on the right a dot hologram
+     (holo.js) takes the place of the rate sheet.
+   - The rate sheet becomes a horizontal strip right under the copy: a head row,
+     five coin cells split by hairlines, the note at its foot.
+   ========================================================================== */
+
+/* ---------- first screen grid ---------- */
+html .hero-grid{grid-template-areas:"copy" "holo" "rates" "facts"}
+.holo{grid-area:holo;position:relative;justify-self:center;width:min(100%,340px);aspect-ratio:1/1;opacity:0;transition:opacity 1.2s ease}
+.holo.is-on{opacity:1}
+.holo canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* fine scanlines over the object, fading out at the edges */
+.holo::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,transparent 0 2px,color-mix(in srgb,var(--paper) 55%,transparent) 2px 3px);
+  -webkit-mask-image:radial-gradient(closest-side,#000 55%,transparent);mask-image:radial-gradient(closest-side,#000 55%,transparent)}
+@media (min-width:768px){.holo{width:min(100%,420px)}}
+@media (min-width:1080px){
+  html .hero-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:auto auto auto;grid-template-areas:"copy holo" "rates rates" "facts facts";column-gap:48px;row-gap:40px;align-items:center}
+  .holo{width:100%;max-width:520px;margin-block:-24px}
+  html .hero .facts{margin-top:0}
+}
+
+/* ---------- the rate sheet as a horizontal strip ---------- */
+html .hero .rates{align-self:stretch;padding:0;overflow:hidden}
+html .hero .rates-head{margin:0;padding:16px 20px;border-bottom:1px solid var(--line)}
+html .hero .bonus{margin:12px 20px 0}
+html .hero .rate-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0;overflow:hidden}
+html .hero .rate-list li{display:flex;box-shadow:-1px 0 0 var(--line),0 -1px 0 var(--line)}
+html .hero .rate-list li::before,html .hero .rates-note::before{display:none}
+html .hero .rate-row{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"coin name" "rate rate";align-content:start;gap:16px 12px;padding:16px;border-radius:0}
+html .hero a.rate-row:hover,html .hero a.rate-row:focus-visible{box-shadow:none;background:var(--hover-fill)}
+html .hero a.rate-row:focus-visible{outline:2px solid #4fcb9d;outline-offset:-2px}
+html .hero .rate-row .coin{grid-area:coin}
+html .hero .rate-name{grid-area:name}
+html .hero .rate{grid-area:rate;justify-items:start;text-align:left}
+html .hero .rate b{font-size:26px;font-weight:400;letter-spacing:-.02em}
+html .hero .rate-soon{grid-area:rate;align-self:end;font-size:16px;font-weight:400}
+html .hero .rates-note{margin:0;padding:14px 20px;border-top:1px solid var(--line)}
+@media (min-width:768px){
+  html .hero .rate-list{grid-template-columns:repeat(5,minmax(0,1fr))}
+  html .hero .rate-row{padding:20px}
+  html .hero .rates-head{padding:18px 20px}
+}
+@media (min-width:1080px){
+  html .hero .rate-row{padding:24px}
+  html .hero .rate b{font-size:32px}
+  html .hero .rates-head,html .hero .rates-note{padding-inline:24px}
+}
+
+/* a lower strip: tighter head, cells and note */
+html .hero .rate-row{gap:10px 12px}
+html .hero .rate small{margin-top:2px}
+@media (min-width:768px){
+  html .hero .rates-head{padding:14px 20px}
+  html .hero .rate-row{padding:16px 20px}
+  html .hero .rates-note{padding-block:12px}
+}
+@media (min-width:1080px){
+  html .hero .rate-row{padding:18px 24px}
+  html .hero .rate b{font-size:28px}
+  html .hero .rate-row .coin{width:30px;height:30px}
+  html .hero .rate-row .coin svg{width:18px;height:18px}
+  html .hero .rates-head,html .hero .rates-note{padding-inline:24px}
+}
+
+/* the whole first screen, rates strip included, fits the window: the hologram and the top space shrink on short screens */
+@media (min-width:1080px){
+  html .hero{padding-top:clamp(48px,calc(100svh - 620px),108px)}
+  html .hero-grid{row-gap:32px}
+  .holo{max-width:clamp(320px,calc(100svh - 340px),520px)}
+}
+
+/* wide screens: the rate sits on the right of its cell, in one line with the coin */
+@media (min-width:1280px){
+  html .hero .rate-row{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"coin name rate";align-items:center;gap:0 10px;padding:20px 18px}
+  html .hero .rate{justify-items:end;text-align:right}
+  html .hero .rate b{font-size:24px}
+  html .hero .rate b span{font-size:13px}
+  html .hero .rate-soon{justify-self:end;align-self:center;font-size:15px}
+  html .hero .rates-head,html .hero .rates-note{padding-inline:18px}
+}
+
+/* the glyph sculpture draws its own texture: no scanlines over it */
+.holo.is-glyph::after{display:none}
+
+/* first screen = the window: the rates strip ends 24px above the bottom edge, the copy and the object
+   share the space between the header and the strip (--strip is the strip's height at each width) */
+@media (min-width:1080px){
+  html .hero{padding-top:84px;--strip:146px}
+  html .hero-grid{grid-template-rows:clamp(360px,calc(100svh - 141px - var(--strip)),640px) auto auto;row-gap:32px}
+  html .hero-grid > .hero-copy{align-self:center}
+  .holo{width:auto;height:100%;max-width:100%;max-height:520px;margin-block:0;align-self:center;justify-self:center}
+}
+@media (min-width:1080px) and (max-width:1279px){html .hero{--strip:199px}}
+
+/* lower head and note rows of the strip */
+html .hero .rates-head{padding-block:10px}
+html .hero .rates-head h2{font-size:18px}
+html .hero .rates-note{padding-block:9px}
+
+/* larger coin icons in the strip */
+html .hero .rate-row .coin{width:40px;height:40px}
+html .hero .rate-row .coin svg{width:24px;height:24px}
+@media (min-width:1280px){html .hero .rate-row{padding-inline:14px;column-gap:10px}html .hero .rates-head,html .hero .rates-note{padding-inline:14px}}
+
+/* more air on the first screen: a smaller headline, lead and rate figures */
+@media (min-width:1080px){
+  html .hero h1{font-size:clamp(44px,3.6vw,54px);line-height:1.08}
+  html .hero .lead{margin-top:16px;font-size:17px;line-height:1.6;max-width:40em}
+  html .hero .cta-row{margin-top:28px}
+}
+@media (min-width:1280px){
+  html .hero .rate b{font-size:22px}
+  html .hero .rate-name b{font-size:16px}
+}
+
+/* rate cells light up in the brand green on hover and focus, like the buttons */
+html .hero a.rate-row{transition:background-color .2s,box-shadow .2s}
+html .hero a.rate-row:hover,html .hero a.rate-row:focus-visible{background:rgba(79,203,157,.1);box-shadow:inset 0 0 0 1px #4fcb9d}
+html .hero a.rate-row:hover .rate b,html .hero a.rate-row:focus-visible .rate b,
+html .hero a.rate-row:hover .rate-name b,html .hero a.rate-row:focus-visible .rate-name b{color:#4fcb9d}
+
+/* larger coin marks in the strip */
+html .hero .rate-row .coin{width:44px;height:44px}
+html .hero .rate-row .coin svg{width:30px;height:30px}
+
+/* a light gradient behind the first screen: a soft green glow behind the object fading into the ground */
+html .hero{background:
+  radial-gradient(55% 65% at 76% 38%,rgba(79,203,157,.14),transparent 72%),
+  radial-gradient(40% 50% at 10% 0%,rgba(79,203,157,.05),transparent 70%),
+  var(--paper)}
+
+/* only the row of coins is a card; the title and the note sit outside it, without a frame */
+html .hero .rates{background:none;border:0;box-shadow:none;border-radius:0;overflow:visible;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+html .hero .rates::before,html .hero .rates::after{display:none}
+html .hero .rates-head{padding:0 0 10px;border:0}
+html .hero .rates-note{padding:10px 0 0;border:0}
+html .hero .rate-list{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+@media (min-width:1280px){html .hero .rates-head,html .hero .rates-note{padding-inline:0}}
+
+/* the three facts under the strip: each one centred in its column */
+@media (min-width:1080px){html .hero .facts li{justify-content:center}}
+
+/* the hover outline follows the rounded corners of the coin row */
+@media (min-width:768px){
+  html .hero .rate-list li:first-child .rate-row{border-radius:15px 0 0 15px}
+  html .hero .rate-list li:last-child .rate-row{border-radius:0 15px 15px 0}
+}
+@media (max-width:767px){
+  html .hero .rate-list li:nth-child(1) .rate-row{border-radius:15px 0 0 0}
+  html .hero .rate-list li:nth-child(2) .rate-row{border-radius:0 15px 0 0}
+  html .hero .rate-list li:nth-child(4) .rate-row{border-radius:0 0 15px 0}
+  html .hero .rate-list li:nth-child(5) .rate-row{border-radius:0 0 0 15px}
+}
+
+/* the backdrop of letters behind the first screen */
+html .hero{position:relative}
+.hero > .holo-bg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 30%,transparent 92%);mask-image:linear-gradient(to bottom,#000 0%,#000 30%,transparent 92%)}
+.hero > .holo-bg.is-on{opacity:1}
+html .hero > .wrap{position:relative;z-index:1}
+
+/* rounder shapes everywhere: larger radii for cards, controls, chips and the coin row */
+html:root{--r-l:24px;--r-m:14px;--r-s:12px}
+html .nav-menu a,html .lang{border-radius:12px}
+html .lang a{border-radius:9px}
+html .tag,html .chip,html .bonus,html .partner-logo,html .coin-btn,html .stub-art,html .faq summary::after{border-radius:10px}
+html a.rate-row{border-radius:12px}
+html .plan{border-radius:28px}
+html .coin-list{border-radius:16px}
+html .coin-list li{border-radius:10px}
+html .hero .rate-list{border-radius:24px}
+@media (min-width:768px){
+  html .hero .rate-list li:first-child .rate-row{border-radius:23px 0 0 23px}
+  html .hero .rate-list li:last-child .rate-row{border-radius:0 23px 23px 0}
+  html .hero .rate-list li:not(:first-child):not(:last-child) .rate-row{border-radius:0}
+}
+@media (max-width:767px){
+  html .hero .rate-list li .rate-row{border-radius:0}
+  html .hero .rate-list li:nth-child(1) .rate-row{border-radius:23px 0 0 0}
+  html .hero .rate-list li:nth-child(2) .rate-row{border-radius:0 23px 0 0}
+  html .hero .rate-list li:nth-child(4) .rate-row{border-radius:0 0 23px 0}
+  html .hero .rate-list li:nth-child(5) .rate-row{border-radius:0 0 0 23px}
+}
