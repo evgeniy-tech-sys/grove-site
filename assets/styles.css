@@ -1951,3 +1951,211 @@ html .hero .rate-list{border-radius:24px}
   html .hero .rate-list li:nth-child(4) .rate-row{border-radius:0}
   html .hero .rate-list li:nth-child(5) .rate-row{border-radius:0 0 23px 23px}
 }
+
+/* the three facts as a card like the coin row: cells split by hairlines, icon on the left, text left-aligned */
+html .hero .facts{display:grid;grid-template-columns:1fr;gap:0;margin:0;padding:0;border:1px solid var(--line);border-radius:24px;background:var(--card);overflow:hidden;list-style:none}
+html .hero .facts li{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"ic v" "ic k";column-gap:14px;row-gap:2px;align-items:center;justify-content:start;justify-items:start;text-align:left;padding:18px 20px;box-shadow:0 -1px 0 var(--line)}
+html .hero .facts .fact-ic{grid-area:ic;width:40px;height:40px;margin:0}
+html .hero .facts b{grid-area:v;font-size:20px;font-weight:400;white-space:nowrap;align-self:end}
+html .hero .facts span{grid-area:k;font-size:14px;color:var(--muted);align-self:start}
+@media (min-width:768px){
+  html .hero .facts{grid-template-columns:repeat(3,minmax(0,1fr))}
+  html .hero .facts li{box-shadow:-1px 0 0 var(--line);padding:20px 24px}
+}
+@media (min-width:1080px){html .hero .facts li{justify-content:start}}
+
+/* the facts as a thin strip without icons: value and label in one line per cell */
+html .hero .facts .fact-ic{display:none}
+html .hero .facts li{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;padding:14px 20px}
+html .hero .facts b{font-size:18px}
+@media (min-width:768px){html .hero .facts li{padding:14px 24px}}
+
+/* small icons back, each cell's content centred in its cell */
+html .hero .facts .fact-ic{display:block;width:22px;height:22px;flex:none;margin:0}
+html .hero .facts li{justify-content:center;align-items:center;gap:4px 10px}
+html .hero .facts b,html .hero .facts span{align-self:center}
+
+/* ---------- Security: separate cards with gaps; one green glow follows the cursor across them ---------- */
+html .trust{gap:16px;background:none;border:0;border-radius:0;overflow:visible;padding:0;box-shadow:none}
+html .trust-card{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:24px;background:var(--card);transition:border-color .3s}
+/* the glow inside the card, centred on the cursor */
+html .trust-card::before{content:"";display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(79,203,157,.16),rgba(79,203,157,.05) 40%,transparent 70%);
+  opacity:0;transition:opacity .35s ease}
+/* the rim lit near the cursor, so the light runs over the edges of the neighbouring cards too */
+html .trust-card::after{content:"";display:block;position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;padding:1px;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(79,203,157,.9),transparent 70%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  opacity:0;transition:opacity .35s ease}
+html .trust.is-lit .trust-card::after{opacity:1}
+html .trust-card.is-hot::before{opacity:1}
+
+/* icons: a slow float, staggered; on hover they lift and tilt a little */
+@keyframes holo-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+html .trust-ic3d{animation:holo-float 4.5s ease-in-out infinite;transition:filter .3s}
+html .trust-card:nth-child(2) .trust-ic3d{animation-delay:-1.1s}
+html .trust-card:nth-child(3) .trust-ic3d{animation-delay:-2.2s}
+html .trust-card:nth-child(4) .trust-ic3d{animation-delay:-3.3s}
+html .trust-card:hover .trust-ic3d{animation-duration:1.6s;filter:drop-shadow(0 10px 18px rgba(79,203,157,.35))}
+@media (prefers-reduced-motion:reduce){html .trust-ic3d{animation:none}html .trust-card::before,html .trust-card::after{transition:none}}
+
+/* ---------- Income sources: the same separate cards and cursor glow; the coin badges keep their colours ---------- */
+html .sources-grid{gap:16px;background:none;border:0;border-radius:0;overflow:visible;padding:0;box-shadow:none}
+html .src-tile{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:24px;background:var(--card)}
+html .src-tile::before{content:"";display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(79,203,157,.16),rgba(79,203,157,.05) 40%,transparent 70%);
+  opacity:0;transition:opacity .35s ease}
+html .src-tile::after{content:"";display:block;position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;padding:1px;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(79,203,157,.9),transparent 70%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  opacity:0;transition:opacity .35s ease}
+html .sources-grid.is-lit .src-tile::after{opacity:1}
+html .src-tile.is-hot::before{opacity:1}
+/* the coin badges lift a little on hover */
+html .src-tile .src-coins{transition:transform .35s ease}
+html .src-tile.is-hot .src-coins{transform:translateY(-3px)}
+@media (prefers-reduced-motion:reduce){html .src-tile::before,html .src-tile::after,html .src-tile .src-coins{transition:none}html .src-tile.is-hot .src-coins{transform:none}}
+
+/* ---------- Plans: more compact cards, narrower and lower ---------- */
+@media (min-width:900px){html .plans{grid-template-columns:repeat(2,minmax(0,1fr));max-width:980px}}
+html .plan{padding:24px 22px}
+@media (min-width:768px){html .plan{padding:26px 28px 24px}}
+html .plan h3{font-size:20px}
+html .plan-sub{margin-top:4px;font-size:15px}
+html .plan .rows{margin-top:18px}
+html .plan .rows > div:first-child{padding-bottom:16px;margin-bottom:4px;gap:4px}
+html .plan .rows > div:first-child dd{font-size:clamp(30px,2.6vw,40px)}
+html .plan .rows > div + div{padding:8px 0;font-size:15px}
+html .plan-foot{padding-top:18px}
+html .plan .soon-tag{top:24px;right:24px;padding:4px 10px;font-size:12px}
+
+/* ---------- Plans, rebuilt compact: full width again; title left and the rate on the right in one band,
+   the terms as a two-column grid of small cells, the action at the foot ---------- */
+@media (min-width:900px){html .plans{max-width:none}}
+html .plan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;align-content:start}
+html .plan > h3{grid-column:1;grid-row:1;align-self:end}
+html .plan > .plan-sub{grid-column:1;grid-row:2;align-self:start}
+html .plan .rows{display:contents}
+html .plan .rows > div:first-child{grid-column:2;grid-row:1 / span 2;display:flex;flex-direction:column-reverse;align-items:flex-end;justify-content:center;text-align:right;gap:2px;padding:0;margin:0;border:0}
+html .plan .rows > div:first-child dd{font-size:clamp(30px,2.6vw,40px)}
+html .plan .rows > div:first-child dt{font-size:13px;color:var(--muted)}
+html .plan .rows > div + div{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:2px;padding:12px 0;border:0;border-top:1px solid var(--line)}
+html .plan .rows > div:nth-child(2),html .plan .rows > div:nth-child(3){margin-top:20px}
+html .plan .rows > div + div dt{font-size:13px;color:var(--muted)}
+html .plan .rows > div + div dd{margin:0;font-size:16px;font-weight:500;text-align:left}
+html .plan-foot{grid-column:1 / -1;margin-top:0;padding-top:12px}
+/* "soon" sits where the button would be, so both cards end on the same line */
+html .plan .soon-tag{position:static;display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:1px dashed var(--line-strong);border-radius:14px;font-size:14px;color:var(--muted);padding:0}
+/* phones: the rate drops under the title, left-aligned */
+@media (max-width:599px){
+  html .plan > h3,html .plan > .plan-sub{grid-column:1 / -1}
+  html .plan .rows > div:first-child{grid-column:1 / -1;grid-row:3;align-items:flex-start;text-align:left;margin-top:14px}
+}
+
+/* ---------- One radius system for the whole site: controls are pills, cards and panels are 24px ---------- */
+html .btn,html .icon-btn,html .nav-menu a,html .lang,html .lang a,html .seg span,html .control,html select.control,html .coin-btn,
+html .plan .soon-tag,html .tag,html .chip,html .bonus,html .partner-logo,html .faq summary::after,html .menu-btn,html .burger{border-radius:999px}
+html .coin-list{border-radius:24px}
+html .coin-list li{border-radius:999px}
+html .notice{border-radius:24px}
+html .plan{border-radius:24px}
+
+/* ---------- Rates: each coin its own card with a gap, like the income source cards; the green cursor glow runs across them ---------- */
+html .hero .rate-list{gap:10px;border:0;border-radius:0;background:none;overflow:visible}
+html .hero .rate-list li{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:24px;background:var(--card);box-shadow:none}
+html .hero .rate-list li .rate-row,
+html .hero .rate-list li:first-child .rate-row,html .hero .rate-list li:last-child .rate-row,
+html .hero .rate-list li:not(:first-child):not(:last-child) .rate-row{border-radius:23px}
+html .hero .rate-list li::before{content:"";display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(79,203,157,.16),rgba(79,203,157,.05) 40%,transparent 70%);
+  opacity:0;transition:opacity .35s ease}
+html .hero .rate-list li::after{content:"";display:block;position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;padding:1px;
+  background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(79,203,157,.9),transparent 70%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  opacity:0;transition:opacity .35s ease}
+html .hero .rate-list.is-lit li::after{opacity:1}
+html .hero .rate-list li.is-hot::before{opacity:1}
+/* the glow is the hover now: no extra frame inside the cell */
+html .hero a.rate-row:hover{box-shadow:none;background:transparent}
+@media (prefers-reduced-motion:reduce){html .hero .rate-list li::before,html .hero .rate-list li::after{transition:none}}
+@media (min-width:1280px){html .hero .rate-row{padding-inline:12px}}
+
+/* ---------- Steps: the same separate cards, cursor glow and floating icons as the security block ---------- */
+html .steps{gap:16px;background:none;border:0;border-radius:0;overflow:visible;padding:0;box-shadow:none}
+html .steps::before,html .steps::after{display:none}
+html .step{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:24px;background:var(--card);box-shadow:none}
+html .step + .step{border-left:1px solid var(--line)}
+html .step::before{content:"";display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(79,203,157,.16),rgba(79,203,157,.05) 40%,transparent 70%);
+  opacity:0;transition:opacity .35s ease}
+html .step::after{content:"";display:block;position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;padding:1px;
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(79,203,157,.9),transparent 70%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  opacity:0;transition:opacity .35s ease}
+html .steps.is-lit .step::after{opacity:1}
+html .step.is-hot::before{opacity:1}
+html .step-ico{animation:holo-float 4.5s ease-in-out infinite;transition:filter .3s}
+html .step:nth-child(2) .step-ico{animation-delay:-1.1s}
+html .step:nth-child(3) .step-ico{animation-delay:-2.2s}
+html .step:nth-child(4) .step-ico{animation-delay:-3.3s}
+html .step:hover .step-ico{animation-duration:1.6s;filter:drop-shadow(0 10px 18px rgba(79,203,157,.35))}
+@media (prefers-reduced-motion:reduce){html .step-ico{animation:none}html .step::before,html .step::after{transition:none}}
+
+/* ---------- Calculator: a green light runs clockwise round the frame, slowly, to draw the eye ---------- */
+@property --calc-a{syntax:"<angle>";inherits:false;initial-value:0deg}
+html .calc{position:relative;isolation:isolate}
+html .calc::after{content:"";display:block;position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;padding:1.5px;
+  background:conic-gradient(from var(--calc-a),transparent 0deg,transparent 250deg,rgba(79,203,157,.35) 290deg,#4fcb9d 340deg,#c8f5df 356deg,transparent 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  animation:calc-run 6s linear infinite}
+@keyframes calc-run{to{--calc-a:360deg}}
+@media (prefers-reduced-motion:reduce){html .calc::after{animation:none;background:linear-gradient(#4fcb9d,#4fcb9d);opacity:.5}}
+html .calc::after{padding:2px;filter:drop-shadow(0 0 6px rgba(79,203,157,.8))}
+html .calc::after{background:conic-gradient(from var(--calc-a),transparent 0deg,transparent 240deg,rgba(79,203,157,.35) 285deg,#4fcb9d 330deg,#f2fff9 357deg,transparent 360deg)}
+/* a softer runner: a long fading tail, a soft head, a gentler glow, a little slower */
+html .calc::after{padding:1.5px;filter:drop-shadow(0 0 4px rgba(79,203,157,.45));animation-duration:8s;
+  background:conic-gradient(from var(--calc-a),transparent 0deg,transparent 160deg,rgba(79,203,157,.12) 230deg,rgba(79,203,157,.35) 290deg,rgba(120,225,185,.75) 335deg,rgba(170,240,210,.8) 345deg,transparent 360deg)}
+
+/* ---------- Footer: smaller links (still not below the legal line), tighter between them, more air around ---------- */
+@media (min-width:1080px){
+  html .foot-top{gap:72px}
+  html .foot-links{justify-content:center;gap:0 2px}
+  html .foot-links a{font-size:13px;padding:0 9px}
+}
+
+/* language switch: each language is a circle, so the active white mark is round, not an oval (header, footer, mobile menu) */
+html .lang{display:inline-flex;align-items:center;gap:2px;padding:3px}
+html .lang a{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;min-width:0;min-height:0;padding:0;border-radius:50%;flex:none}
+/* the mobile menu keeps a larger touch target, also round */
+html .menu-nav .menu-lang .lang a,html .menu-bottom .lang a{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;min-width:0;min-height:0;padding:0;border-radius:50%}
+
+/* ---------- Rate coins: a flip now and then, one after another left to right, with a shine; a spin on hover ---------- */
+@keyframes coin-flip{0%,78%{transform:perspective(240px) rotateY(0)}92%{transform:perspective(240px) rotateY(360deg)}100%{transform:perspective(240px) rotateY(360deg)}}
+@keyframes coin-shine{0%,80%{transform:translateX(-120%) skewX(-20deg)}92%,100%{transform:translateX(160%) skewX(-20deg)}}
+@keyframes coin-spin{from{transform:perspective(240px) rotateY(0)}to{transform:perspective(240px) rotateY(360deg)}}
+html .hero .rate-row .coin{position:relative;overflow:hidden;animation:coin-flip 8s cubic-bezier(.45,0,.25,1) infinite;will-change:transform}
+html .hero .rate-row .coin::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);width:45%;animation:coin-shine 8s ease-in-out infinite;pointer-events:none}
+html .hero .rate-list li:nth-child(2) .coin,html .hero .rate-list li:nth-child(2) .coin::after{animation-delay:.35s}
+html .hero .rate-list li:nth-child(3) .coin,html .hero .rate-list li:nth-child(3) .coin::after{animation-delay:.7s}
+html .hero .rate-list li:nth-child(4) .coin,html .hero .rate-list li:nth-child(4) .coin::after{animation-delay:1.05s}
+html .hero .rate-list li:nth-child(5) .coin,html .hero .rate-list li:nth-child(5) .coin::after{animation-delay:1.4s}
+html .hero .rate-list li:hover .coin{animation:coin-spin .9s cubic-bezier(.45,0,.25,1)}
+@media (prefers-reduced-motion:reduce){html .hero .rate-row .coin,html .hero .rate-row .coin::after,html .hero .rate-list li:hover .coin{animation:none}html .hero .rate-row .coin::after{display:none}}
+
+/* buttons blur what is behind them, so the backdrop dots never show through, at rest or on hover */
+html .btn,html .icon-btn,html .lang{-webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1)}
+html .btn-ghost{background:color-mix(in srgb,var(--paper) 70%,transparent)}
+html .btn-ghost:hover,html .btn-ghost:focus-visible{background:color-mix(in srgb,#4fcb9d 12%,color-mix(in srgb,var(--paper) 80%,transparent))}
+/* narrower desktops: less air around the footer links so the language switch and Telegram stay on screen */
+@media (min-width:1080px) and (max-width:1279px){
+  html .foot-top{gap:28px}
+  html .foot-links{flex-wrap:wrap;row-gap:0}
+  html .foot-links a{font-size:12.5px;padding:0 6px}
+}
+/* the footer links may wrap instead of pushing the language switch and Telegram off screen (Russian is the longest) */
+@media (min-width:1080px){
+  html .foot-top{grid-template-columns:auto minmax(0,1fr) auto}
+  html .foot-links{flex-wrap:wrap;min-width:0;row-gap:0}
+}
+@media (min-width:1280px) and (max-width:1439px){html .foot-top{gap:40px}}
+@media (min-width:1440px){html .foot-top{gap:64px}html .foot-links{flex-wrap:nowrap}}

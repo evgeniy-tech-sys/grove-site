@@ -761,8 +761,8 @@
 })();
 
 /* "holo" style: the first screen's object, a glyph sculpture (after the reference screen recording).
-   A solid object is ray-marched into a grid of letters: lit faces are set in the ink colour as a
-   running word, half-lit faces in the brand green, the dark side thins out to small dots. The object
+   A solid object is ray-marched into a grid of round dots: lit faces get large dots in the ink colour,
+   half-lit faces large green dots, the dark side thins out to small dots. The object
    turns and melts from one form into the next: the Grove logo becomes the turning Earth and back again. Stops off-screen and in hidden tabs; reduced motion draws one still frame. */
 (function () {
   'use strict';
@@ -867,7 +867,6 @@
       return r - 1.27 - 0.035 * landAt(x, y, z);
     }
   ];
-  var HOLD = 3.4, MORPH = 1.4, CYC = HOLD + MORPH;
   function sdf(x, y, z, A, B, m) {
     var a = SHAPES[A](x, y, z);
     return m > 0 ? a + (SHAPES[B](x, y, z) - a) * m : a;
@@ -894,11 +893,17 @@
     if (!cols && !size()) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    var ph = t % (CYC * SHAPES.length), A = Math.floor(ph / CYC), B = (A + 1) % SHAPES.length, f = ph - A * CYC;
-    var m = f < HOLD ? 0 : (f - HOLD) / MORPH; m = m * m * (3 - 2 * m);
-    var ay = Math.sin(t * 0.4) * 0.55, ax = 0.18 + Math.sin(t * 0.3) * 0.1;   /* a sway, so the logo always shows its face */
-    GT = t * 0.5;
-    var logo = (A === 0 ? 1 - m : 0) + (B === 0 ? m : 0) > 0.5;
+    /* one turn for both forms: the object spins the way the globe turns, and the morph is tied to the
+       angle. Over two turns: the logo shows its face, turns edge-on and swells into the globe; the globe
+       spins a turn, then folds back into the logo so it arrives face-on. */
+    var SPIN = 2 * Math.PI / 12, th = t * SPIN, ay = -th, ax = 0.18 + Math.sin(t * 0.3) * 0.1;
+    var p = ((th / (4 * Math.PI)) % 1 + 1) % 1, A = 0, B = 1, m;
+    /* long, eased morphs: logo to globe over p 0.22-0.5, globe back to logo over p 0.72-1 */
+    if (p < 0.22) m = 0; else if (p < 0.5) m = (p - 0.22) / 0.28; else if (p < 0.72) m = 1; else m = 1 - (p - 0.72) / 0.28;
+    m = m * m * m * (m * (m * 6 - 15) + 10);   /* smootherstep: no jolt at either end */
+    var wEarth = m;                            /* how much of the surface already wears the Earth's colours */
+    if (m >= 1) { A = 1; B = 0; m = 0; }
+    GT = 0;
     var cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
     var k = 3.15 / Math.min(W, H);
     var ly1 = LY * cx - LZ * sx, lz1 = LY * sx + LZ * cx;
@@ -925,25 +930,25 @@
         var nl = len3(nx, ny, nz) || 1;
         var b = 0.12 + 0.88 * Math.max(0, (nx * lx + ny * ly + nz * lz) / nl);
         var grp = b < 0.18 ? 0 : b < 0.3 ? 1 : b < 0.45 ? 2 : b < 0.66 ? 3 : 4;
-        if (!logo) {   /* the Earth: land in letters, the sea in small green dots */
+        /* the colours dissolve cell by cell from the logo's to the Earth's as the shape morphs */
+        var cell = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; cell -= Math.floor(cell);
+        if (cell < wEarth) {   /* the Earth: land in large dots, the sea in small green dots */
           if (landAt(px, py, pz) < 0.5) grp = b < 0.25 ? 0 : 1;
           else if (grp < 2) grp = 2;
-        }
-        if (logo) grp = b < 0.18 ? 1 : abs(pz) > 0.19 ? 4 : 3;   /* the sprout's faces in the ink colour, its sides in green */
+        } else grp = b < 0.18 ? 1 : abs(pz) > 0.19 ? 4 : 3;   /* the sprout's faces in the ink colour, its sides in green */
         G[grp].push(i * cw + cw / 2, j * ch + ch / 2, (i + j * 3) % wl);
       }
     }
-    ctx.font = '600 ' + (cw + 1.5) + 'px ui-monospace,"SFMono-Regular","SF Mono",Menlo,Consolas,monospace';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    var LOOK = [[ink, 0.35, true], [acc, 0.7, true], [acc, 0.75, false], [acc, 1, false], [ink, 1, false]];
+    /* round dots: small ones for the dark side, large ones where the surface catches the light */
+    var dmax = cw * 0.36;
+    var LOOK = [[ink, 0.3, 0.12], [acc, 0.55, 0.14], [acc, 0.8, 0.26], [acc, 1, 0.32], [ink, 1, 0.36]];   /* colour, strength, radius per cell */
     for (var q = 0; q < 5; q++) {
       var L = G[q]; if (!L.length) continue;
       ctx.fillStyle = LOOK[q][0]; ctx.globalAlpha = LOOK[q][1];
-      var dot = LOOK[q][2];
-      for (var n = 0; n < L.length; n += 3) {
-        if (dot) ctx.fillRect(L[n] - 0.7, L[n + 1] - 0.7, 1.4, 1.4);
-        else ctx.fillText(WORD.charAt(L[n + 2]), L[n], L[n + 1]);
-      }
+      var rad = Math.min(dmax, cw * LOOK[q][2]);
+      ctx.beginPath();
+      for (var n = 0; n < L.length; n += 3) { ctx.moveTo(L[n] + rad, L[n + 1]); ctx.arc(L[n], L[n + 1], rad, 0, Math.PI * 2); }
+      ctx.fill();
     }
     ctx.globalAlpha = 1;
   }
@@ -967,8 +972,8 @@
   kick();
 })();
 
-/* "holo" style: the first screen's backdrop, a sparse field of the same running word as the object.
-   Letters fade in and out with a slowly drifting noise; the field is densest at the top and thins
+/* "holo" style: the first screen's backdrop, a sparse field of round dots.
+   Dots fade in and out with a slowly drifting noise; the field is densest at the top and thins
    out towards the bottom, and keeps clear of the object. Stops off-screen and in hidden tabs;
    reduced motion draws one still frame. */
 (function () {
@@ -993,7 +998,6 @@
   }
 
   var W = 0, H = 0, dpr = 1, cw = 12, ch = 16, cols = 0, rows = 0, ink = '#eef1f0', acc = '#4fcb9d', hx = 0, hy = 0, hr = 0;
-  var WORD = 'grove';
   function size() {
     var r = hero.getBoundingClientRect();
     W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
@@ -1010,8 +1014,6 @@
   function draw(t) {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    ctx.font = '500 10px ui-monospace,"SFMono-Regular","SF Mono",Menlo,Consolas,monospace';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     var tt = t * 0.12, G = [[], [], []];
     for (var j = 0; j < rows; j++) {
       var y = j * ch + ch / 2, top = Math.max(0, 1 - y / (H * 0.85));
@@ -1027,11 +1029,14 @@
         G[g].push(x, y, (i + j * 3) % 5);
       }
     }
-    var LOOK = [[ink, 0.12], [ink, 0.26], [acc, 0.4]];
+    var LOOK = [[ink, 0.09, 1], [ink, 0.18, 1.2], [acc, 0.3, 1.3]];   /* colour, strength, dot radius */
     for (var q = 0; q < 3; q++) {
       var L = G[q]; if (!L.length) continue;
       ctx.fillStyle = LOOK[q][0]; ctx.globalAlpha = LOOK[q][1];
-      for (var k = 0; k < L.length; k += 3) ctx.fillText(WORD.charAt(L[k + 2]), L[k], L[k + 1]);
+      var rad = LOOK[q][2];
+      ctx.beginPath();
+      for (var k = 0; k < L.length; k += 3) { ctx.moveTo(L[k] + rad, L[k + 1]); ctx.arc(L[k], L[k + 1], rad, 0, Math.PI * 2); }
+      ctx.fill();
     }
     ctx.globalAlpha = 1;
   }
@@ -1055,4 +1060,24 @@
   new MutationObserver(redo).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); (mq.addEventListener ? mq.addEventListener('change', redo) : mq.addListener(redo)); }
   kick();
+})();
+
+/* "holo" style: the security cards (and the income source and rate cards) share one green glow that follows the cursor. Each card gets
+   the cursor position in its own coordinates, so the light runs across the gaps from card to card. */
+(function () {
+  'use strict';
+  if (!window.matchMedia || !window.matchMedia('(pointer: fine)').matches) return;
+  [['.trust', '.trust-card'], ['.sources-grid', '.src-tile'], ['.hero .rate-list', 'li'], ['.steps', '.step']].forEach(function (pair) { [].forEach.call(document.querySelectorAll(pair[0]), function (grid) {
+    var cards = grid.querySelectorAll(pair[1]), x = 0, y = 0, raf = 0;
+    function paint() {
+      raf = 0;
+      for (var i = 0; i < cards.length; i++) {
+        var r = cards[i].getBoundingClientRect(), lx = x - r.left, ly = y - r.top;
+        cards[i].style.setProperty('--mx', lx + 'px'); cards[i].style.setProperty('--my', ly + 'px');
+        cards[i].classList.toggle('is-hot', lx >= 0 && ly >= 0 && lx <= r.width && ly <= r.height);
+      }
+    }
+    grid.addEventListener('pointermove', function (e) { x = e.clientX; y = e.clientY; grid.classList.add('is-lit'); if (!raf) raf = requestAnimationFrame(paint); });
+    grid.addEventListener('pointerleave', function () { grid.classList.remove('is-lit'); for (var i = 0; i < cards.length; i++) cards[i].classList.remove('is-hot'); });
+  }); });
 })();
