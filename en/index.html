@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@300;400;500&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/styles.css?v=2063a576">
+<link rel="stylesheet" href="../assets/styles.css?v=31b876fd">
 <script>(function(){var d=document.documentElement,u={},k=['utm_source','utm_medium','utm_campaign','utm_content','utm_term'],s=null,h=false;
 try{s=window.sessionStorage}catch(e){}
 try{var p=new URLSearchParams(location.search);k.forEach(function(x){var v=p.get(x);if(v){u[x]=v;h=true}})}catch(e){}
@@ -34,8 +34,8 @@ if(String(u.utm_source||'').toLowerCase()==='obmenat24'){d.setAttribute('data-pa
 
 <body>
 <svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
-  <filter id="liquid-glass" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.05 0.05" numOctaves="1" seed="1" result="noise"/><feGaussianBlur in="noise" stdDeviation="2" result="soft"/><feDisplacementMap in="SourceGraphic" in2="soft" scale="60" xChannelSelector="R" yChannelSelector="B" result="bent"/><feGaussianBlur in="bent" stdDeviation="3"/></filter>
-  <filter id="liquid-glass-lg" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="1" seed="3" result="noise"/><feGaussianBlur in="noise" stdDeviation="3" result="soft"/><feDisplacementMap in="SourceGraphic" in2="soft" scale="44" xChannelSelector="R" yChannelSelector="B" result="bent"/><feGaussianBlur in="bent" stdDeviation="8"/></filter>
+  
+  <linearGradient id="art-sol" x1="0" y1="0" x2="1" y2="1"><stop offset=".08" stop-color="#9945ff"/><stop offset=".55" stop-color="#5d8fe0"/><stop offset="1" stop-color="#19c99b"/></linearGradient>
   <symbol id="i-logo" viewBox="0 0 28 28"><rect width="28" height="28" rx="8" fill="var(--logo-bg)"/><path d="M8 19c0-5 3-9 6-11 3 2 6 6 6 11M14 9v12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-usdt" viewBox="0 0 24 24"><path d="M7 7.5h10M12 7.5V18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="12" cy="11.6" rx="6.6" ry="1.9" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
   <symbol id="i-usdc" viewBox="0 0 24 24"><path d="M12 7.2v9.6M14.4 10.2c-.3-.9-1.2-1.5-2.4-1.5-1.4 0-2.4.7-2.4 1.8 0 2.5 4.9 1.1 4.9 3.6 0 1.1-1.1 1.8-2.5 1.8-1.3 0-2.2-.6-2.5-1.5M9.3 4.9a7.6 7.6 0 0 0 0 14.2M14.7 4.9a7.6 7.6 0 0 1 0 14.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
@@ -53,119 +53,23 @@ if(String(u.utm_source||'').toLowerCase()==='obmenat24'){d.setAttribute('data-pa
   <symbol id="i-wallet" viewBox="0 0 28 28"><path d="M13.5 21H7a3 3 0 0 1-3-3V9.5a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3V12"/><path d="M4 11h18"/><circle cx="19.5" cy="18.5" r="3.6"/><path d="m22.2 21.2 2.6 2.6"/></symbol>
   <symbol id="i-building" viewBox="0 0 28 28"><path d="M4 23h20M6.5 23V12.5M11.5 23V12.5M16.5 23V12.5M21.5 23V12.5M3.5 10.5 14 4.5l10.5 6z"/></symbol>
   <symbol id="i-cabinet" viewBox="0 0 64 64"><rect x="9" y="13" width="46" height="34" rx="5"/><path d="M9 22h46M15 17.5h.1M20 17.5h.1M25 17.5h.1M17 30h14M17 36h9"/><circle cx="43" cy="43" r="10" fill="var(--card)"/><path d="M43 38v5.4l3.4 2.2"/></symbol>
-  <!-- 3D step icons: one light from the upper left, emerald bodies, mint tops, deep-green sides, a soft ground shadow. -->
-  <defs>
-    <linearGradient id="s3d-body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#86ecc6"/><stop offset=".45" stop-color="#22a678"/><stop offset="1" stop-color="#0b6446"/></linearGradient>
-    <linearGradient id="s3d-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fdcab"/><stop offset=".55" stop-color="#1b9a6d"/><stop offset="1" stop-color="#0c6345"/></linearGradient>
-    <linearGradient id="s3d-side" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11734f"/><stop offset="1" stop-color="#063524"/></linearGradient>
-    <linearGradient id="s3d-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2fff2"/><stop offset="1" stop-color="#78e3b9"/></linearGradient>
-    <linearGradient id="s3d-glyph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c6f2df"/></linearGradient>
-    <linearGradient id="s3d-gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-    <radialGradient id="s3d-shadow"><stop offset="0" stop-color="#021a11" stop-opacity=".5"/><stop offset="1" stop-color="#021a11" stop-opacity="0"/></radialGradient>
-  </defs>
-  <symbol id="i-step-01" viewBox="0 0 64 64">
-    <rect x="9" y="19" width="46" height="32" rx="7" fill="url(#s3d-side)" stroke="none"/>
-    <rect x="9" y="15" width="46" height="32" rx="7" fill="url(#s3d-body)" stroke="none"/>
-    <path d="M9 37.5 26.5 27.8a10 10 0 0 1 11 0L55 37.5V40a7 7 0 0 1-7 7H16a7 7 0 0 1-7-7z" fill="#0d6c4b" opacity=".55" stroke="none"/>
-    <path d="M9.6 19.6Q11 15 16 15h32q5 0 6.4 4.6L35.6 32.4a6.5 6.5 0 0 1-7.2 0z" fill="url(#s3d-top)" stroke="none"/>
-    <path d="M17 17.5h16" stroke="#fff" stroke-opacity=".8" stroke-width="2" stroke-linecap="round" fill="none"/>
-    <circle cx="51" cy="15" r="7.5" fill="url(#s3d-glyph)" stroke="none"/>
-    <path d="M47.6 15.2l2.4 2.4 4.4-4.6" stroke="#0f7a55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  </symbol>
-  <symbol id="i-step-02" viewBox="0 0 64 64">
-    <path d="M32 11 50 17v16c0 12-8 20-18 24-10-4-18-12-18-24V17z" fill="url(#s3d-side)" stroke="none"/>
-    <path d="M32 7 50 13v16c0 12-8 20-18 24-10-4-18-12-18-24V13z" fill="url(#s3d-body)" stroke="none"/>
-    <path d="M32 10.2 47.4 15.3V29c0 10.4-6.8 17.4-15.4 21-8.6-3.6-15.4-10.6-15.4-21V15.3z" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1"/>
-    <path d="M23.5 30.5l6 6L41 24.5" stroke="#063b29" stroke-opacity=".45" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="translate(0 1.8)"/>
-    <path d="M23.5 30.5l6 6L41 24.5" stroke="url(#s3d-glyph)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  </symbol>
-  <symbol id="i-step-03" viewBox="0 0 64 64">
-    <path d="M12 44v6a20 7.5 0 0 0 40 0v-6z" fill="url(#s3d-side)" stroke="none"/>
-    <path d="M12 44a20 7.5 0 0 0 40 0" fill="none" stroke="#5fdcab" stroke-opacity=".5" stroke-width="1"/>
-    <path d="M12 38v6a20 7.5 0 0 0 40 0v-6z" fill="url(#s3d-side)" stroke="none"/>
-    <ellipse cx="32" cy="38" rx="20" ry="7.5" fill="url(#s3d-body)" stroke="none"/>
-    <ellipse cx="32" cy="38" rx="14" ry="5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/>
-    <ellipse cx="32" cy="38.4" rx="11" ry="3.8" fill="url(#s3d-top)" opacity=".7" stroke="none"/>
-    <path d="M27.5 5h9a1.5 1.5 0 0 1 1.5 1.5V17h5.2a1.2 1.2 0 0 1 .9 2L33 31a1.4 1.4 0 0 1-2 0L19.9 19a1.2 1.2 0 0 1 .9-2H26V6.5A1.5 1.5 0 0 1 27.5 5z" fill="#063b29" opacity=".35" stroke="none" transform="translate(1.5 2)"/>
-    <path d="M27.5 5h9a1.5 1.5 0 0 1 1.5 1.5V17h5.2a1.2 1.2 0 0 1 .9 2L33 31a1.4 1.4 0 0 1-2 0L19.9 19a1.2 1.2 0 0 1 .9-2H26V6.5A1.5 1.5 0 0 1 27.5 5z" fill="url(#s3d-top)" stroke="#1f9e70" stroke-width=".9" stroke-linejoin="round"/>
-  </symbol>
-  <symbol id="i-step-04" viewBox="0 0 64 64">
-    <path d="M10 37h10v16H10z" fill="url(#s3d-front)" stroke="none"/><path d="M20 37l5-3v16l-5 3z" fill="url(#s3d-side)" stroke="none"/><path d="M10 37l5-3h10l-5 3z" fill="url(#s3d-top)" stroke="none"/>
-    <path d="M24 27h10v26H24z" fill="url(#s3d-front)" stroke="none"/><path d="M34 27l5-3v26l-5 3z" fill="url(#s3d-side)" stroke="none"/><path d="M24 27l5-3h10l-5 3z" fill="url(#s3d-top)" stroke="none"/>
-    <path d="M38 16h10v37H38z" fill="url(#s3d-front)" stroke="none"/><path d="M48 16l5-3v37l-5 3z" fill="url(#s3d-side)" stroke="none"/><path d="M38 16l5-3h10l-5 3z" fill="url(#s3d-top)" stroke="none"/>
-    <path d="M11 38v14M25 28v24M39 17v35" stroke="#fff" stroke-opacity=".45" stroke-width="1.2" fill="none"/>
-    <path d="M17 9.5c.5 3.2 1.8 4.5 5 5-3.2.5-4.5 1.8-5 5-.5-3.2-1.8-4.5-5-5 3.2-.5 4.5-1.8 5-5z" fill="#34c08d" stroke="none"/>
-    <path d="M29 14.5c.3 1.6.9 2.2 2.5 2.5-1.6.3-2.2.9-2.5 2.5-.3-1.6-.9-2.2-2.5-2.5 1.6-.3 2.2-.9 2.5-2.5z" fill="#34c08d" opacity=".75" stroke="none"/>
-  </symbol>
-  <!-- 3D security icons, same light and palette as the step icons. -->
-  <symbol id="i-3d-id" viewBox="0 0 64 64">
-    <rect x="7" y="19" width="50" height="32" rx="6" fill="url(#s3d-side)" stroke="none"/>
-    <rect x="7" y="15" width="50" height="32" rx="6" fill="url(#s3d-body)" stroke="none"/>
-    <path d="M14 17.5h22" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round" fill="none"/>
-    <rect x="12" y="21.5" width="16" height="19" rx="3.5" fill="url(#s3d-top)" stroke="none"/>
-    <circle cx="20" cy="28.3" r="3.6" fill="#16865e" stroke="none"/>
-    <path d="M13.8 38.5a6.2 5.4 0 0 1 12.4 0z" fill="#16865e" stroke="none"/>
-    <rect x="32" y="23" width="19" height="3.4" rx="1.7" fill="url(#s3d-glyph)" stroke="none"/>
-    <rect x="32" y="29.6" width="14" height="3.4" rx="1.7" fill="#fff" opacity=".6" stroke="none"/>
-    <rect x="32" y="36.2" width="16" height="3.4" rx="1.7" fill="#fff" opacity=".6" stroke="none"/>
-  </symbol>
-  <symbol id="i-3d-check" viewBox="0 0 64 64">
-    <circle cx="32" cy="35" r="21" fill="url(#s3d-side)" stroke="none"/>
-    <circle cx="32" cy="31" r="21" fill="url(#s3d-body)" stroke="none"/>
-    <circle cx="32" cy="31" r="16.5" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="1.2"/>
-    <path d="M23.5 31.5l6 6L41 25.5" stroke="#063b29" stroke-opacity=".45" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none" transform="translate(0 1.8)"/>
-    <path d="M23.5 31.5l6 6L41 25.5" stroke="url(#s3d-glyph)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  </symbol>
-  <symbol id="i-3d-wallet" viewBox="0 0 64 64">
-    <rect x="14" y="10" width="28" height="18" rx="3" fill="url(#s3d-top)" stroke="none" transform="rotate(-8 28 19)"/>
-    <rect x="6" y="22" width="44" height="29" rx="7" fill="url(#s3d-side)" stroke="none"/>
-    <rect x="6" y="18" width="44" height="29" rx="7" fill="url(#s3d-body)" stroke="none"/>
-    <path d="M12 20.5h20" stroke="#fff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round" fill="none"/>
-    <rect x="34" y="27" width="16" height="11" rx="5.5" fill="#0c6345" stroke="none"/>
-    <circle cx="40" cy="32.5" r="2.4" fill="url(#s3d-glyph)" stroke="none"/>
-    <path d="M51.5 49.5l5.5 5.5" stroke="url(#s3d-side)" stroke-width="5.5" stroke-linecap="round" fill="none"/>
-    <circle cx="45" cy="43" r="9" fill="#e9fff5" fill-opacity=".35" stroke="url(#s3d-glyph)" stroke-width="3.6"/>
-    <path d="M40.6 40.2a5.4 5.4 0 0 1 4-2.6" stroke="#fff" stroke-opacity=".9" stroke-width="1.8" stroke-linecap="round" fill="none"/>
-  </symbol>
-  <symbol id="i-3d-building" viewBox="0 0 64 64">
-    <path d="M7 21.5 32 9l25 12.5z" fill="url(#s3d-side)" stroke="none" transform="translate(0 2)"/>
-    <path d="M7 21.5 32 9l25 12.5z" fill="url(#s3d-top)" stroke="none"/>
-    <circle cx="32" cy="16.5" r="2.4" fill="#1b9a6d" stroke="none"/>
-    <rect x="8" y="21.5" width="48" height="5" rx="1.5" fill="url(#s3d-body)" stroke="none"/>
-    <rect x="12" y="27" width="8" height="18" rx="1.5" fill="url(#s3d-front)" stroke="none"/>
-    <rect x="22.7" y="27" width="8" height="18" rx="1.5" fill="url(#s3d-front)" stroke="none"/>
-    <rect x="33.3" y="27" width="8" height="18" rx="1.5" fill="url(#s3d-front)" stroke="none"/>
-    <rect x="44" y="27" width="8" height="18" rx="1.5" fill="url(#s3d-front)" stroke="none"/>
-    <path d="M13.3 28v16M24 28v16M34.6 28v16M45.3 28v16" stroke="#fff" stroke-opacity=".5" stroke-width="1.2" fill="none"/>
-    <path d="M18.8 28v16M29.5 28v16M40.1 28v16M50.8 28v16" stroke="#073626" stroke-opacity=".45" stroke-width="1.4" fill="none"/>
-    <rect x="9" y="45" width="46" height="4" rx="1" fill="url(#s3d-top)" stroke="none"/>
-    <rect x="6" y="49" width="52" height="5" rx="1.6" fill="url(#s3d-side)" stroke="none"/>
-  </symbol>
-  <!-- 3D fact icons (hero), same light and palette as the step icons. -->
-  <symbol id="i-3d-calendar" viewBox="0 0 64 64">
-    <rect x="9" y="17" width="46" height="38" rx="7" fill="url(#s3d-side)" stroke="none"/>
-    <rect x="9" y="13" width="46" height="38" rx="7" fill="url(#s3d-body)" stroke="none"/>
-    <path d="M9 20a7 7 0 0 1 7-7h32a7 7 0 0 1 7 7v4H9z" fill="url(#s3d-top)" stroke="none"/>
-    <rect x="19" y="7" width="5" height="12" rx="2.5" fill="url(#s3d-glyph)" stroke="none"/>
-    <rect x="40" y="7" width="5" height="12" rx="2.5" fill="url(#s3d-glyph)" stroke="none"/>
-    <g fill="#fff" stroke="none"><rect x="16" y="29" width="7" height="6" rx="1.6" opacity=".9"/><rect x="28.5" y="29" width="7" height="6" rx="1.6" opacity=".55"/><rect x="41" y="29" width="7" height="6" rx="1.6" opacity=".55"/><rect x="16" y="39" width="7" height="6" rx="1.6" opacity=".55"/><rect x="28.5" y="39" width="7" height="6" rx="1.6" opacity=".55"/></g>
-    <rect x="41" y="39" width="7" height="6" rx="1.6" fill="#0b6446" stroke="none"/>
-  </symbol>
-  <symbol id="i-3d-payout" viewBox="0 0 64 64">
-    <circle cx="32" cy="36" r="22" fill="url(#s3d-side)" stroke="none"/>
-    <circle cx="32" cy="31" r="22" fill="url(#s3d-body)" stroke="none"/>
-    <g transform="translate(0 1.6)" fill="none" stroke="#063b29" stroke-opacity=".4" stroke-width="4" stroke-linecap="round"><path d="M40 22 24 40"/></g>
-    <path d="M40 22 24 40" fill="none" stroke="url(#s3d-glyph)" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="25" cy="24" r="4" fill="url(#s3d-glyph)" stroke="none"/>
-    <circle cx="39" cy="38" r="4" fill="url(#s3d-glyph)" stroke="none"/>
-  </symbol>
-  <symbol id="i-3d-chat" viewBox="0 0 64 64">
-    <path d="M16 13h32a9 9 0 0 1 9 9v16a9 9 0 0 1-9 9H30l-11 9v-9h-3a9 9 0 0 1-9-9V22a9 9 0 0 1 9-9z" fill="url(#s3d-side)" stroke="none" transform="translate(0 4)"/>
-    <path d="M16 13h32a9 9 0 0 1 9 9v16a9 9 0 0 1-9 9H30l-11 9v-9h-3a9 9 0 0 1-9-9V22a9 9 0 0 1 9-9z" fill="url(#s3d-body)" stroke="none"/>
-    <circle cx="22" cy="30" r="3.6" fill="url(#s3d-glyph)" stroke="none"/>
-    <circle cx="32" cy="30" r="3.6" fill="url(#s3d-glyph)" stroke="none"/>
-    <circle cx="42" cy="30" r="3.6" fill="url(#s3d-glyph)" stroke="none"/>
-  </symbol>
+
+  <!-- Flat line icons for the "schema" style: same ids as the 3D set, 24px grid, 1.5px stroke, drawn in currentColor. -->
+  <symbol id="i-step-01" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></g></symbol>
+  <symbol id="i-step-02" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 19 6v5.5c0 4.2-2.9 7.6-7 9-4.1-1.4-7-4.8-7-9V6z"/><path d="m9 12 2.2 2.2L15.2 10"/></g></symbol>
+  <symbol id="i-step-03" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v10M8 9.5l4 4 4-4"/><path d="M4.5 14.5v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></g></symbol>
+  <symbol id="i-step-04" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5h16"/><path d="M6.5 16v-3M11 16V9.5M15.5 16v-5M20 16V5"/></g></symbol>
+  <symbol id="i-3d-id" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.8 15.8c.6-1.3 1.6-2 2.7-2s2.1.7 2.7 2M14 10h4M14 13.5h3"/></g></symbol>
+  <symbol id="i-3d-check" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-4.8"/></g></symbol>
+  <symbol id="i-3d-wallet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18.5H6a2.5 2.5 0 0 1-2.5-2.5V8A2.5 2.5 0 0 1 6 5.5h11A2.5 2.5 0 0 1 19.5 8v2.5"/><path d="M3.5 9.5h16"/><circle cx="16.5" cy="16" r="3"/><path d="m18.7 18.2 2 2"/></g></symbol>
+  <symbol id="i-3d-building" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9 12 4.5 20.5 9z"/><path d="M5.5 9v8.5M10 9v8.5M14 9v8.5M18.5 9v8.5M3.5 19.5h17"/></g></symbol>
+  <symbol id="i-3d-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 16.5h.01M12 16.5h.01" stroke-width="2.2"/></g></symbol>
+  <symbol id="i-3d-payout" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m15 9-6 6"/><circle cx="9.3" cy="9.3" r="1.2"/><circle cx="14.7" cy="14.7" r="1.2"/></g></symbol>
+  <symbol id="i-3d-chat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 5h11A2.5 2.5 0 0 1 20 7.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4 3.5V17h-.5A2.5 2.5 0 0 1 4 14.5v-7A2.5 2.5 0 0 1 6.5 5z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-width="2.2"/></g></symbol>
+  <symbol id="i-3d-stake" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.5" r="2.5"/><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M10.8 7.7 6.7 15.3M13.2 7.7l4.1 7.6M8 17.5h8"/></g></symbol>
+  <symbol id="i-3d-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 20 8l-8 4-8-4z"/><path d="m4 12 8 4 8-4M4 16l8 4 8-4"/></g></symbol>
+  <symbol id="i-3d-cycle" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 11A7.5 7.5 0 0 0 6 7.2M4.5 13A7.5 7.5 0 0 0 18 16.8"/><path d="M6 3.5v3.8h3.8M18 20.5v-3.8h-3.8"/><circle cx="12" cy="12" r="1.8"/></g></symbol>
+
 </svg>
 
 <a class="skip" href="#main">Skip to content</a>
@@ -282,24 +186,32 @@ if(String(u.utm_source||'').toLowerCase()==='obmenat24'){d.setAttribute('data-pa
     <ol class="steps">
       <li class="step">
         <svg class="step-ico" aria-hidden="true" focusable="false"><use href="#i-step-01"/></svg>
+        <div class="step-art" data-shape="s01" aria-hidden="true"><svg viewBox="0 0 480 260" focusable="false"><path class="iso iso-fill" d="M219.3 260L219.3 90L210.6 95L210.6 265Z"/><path class="iso iso-fill" d="M150 50L219.3 90L210.6 95L141.3 55Z"/><path class="iso iso-fill" d="M150 220L219.3 260L219.3 90L150 50Z"/><path class="sa-dim" d="M160.4 74L181.2 86"/><path class="iso" d="M160.4 96L208.9 124L208.9 144L160.4 116Z"/><path class="sa-type" style="--l:42;--d:0s" d="M165.6 109L202 130"/><path class="iso" d="M160.4 128L208.9 156L208.9 176L160.4 148Z"/><path class="sa-type" style="--l:30;--d:1s" d="M165.6 141L191.6 156"/><path class="iso sa-btn" d="M160.4 164L189.8 181L189.8 199L160.4 182Z"/><path class="sa-link" d="M189.8 190H292"/><path class="iso iso-fill" d="M380.6 185L340.8 208L340.8 214L380.6 191Z"/><path class="iso iso-fill" d="M280.2 173L340.8 208L340.8 214L280.2 179Z"/><path class="iso iso-fill" d="M320 150L380.6 185L340.8 208L280.2 173Z"/><path class="iso" d="M320 150L330.4 179L380.6 185"/><path class="sa-link" d="M400 200L436 200"/><circle class="iso-node sa-okc sa-ok" cx="442" cy="200" r="6"/></svg></div>
+
         <h3><span class="step-n num">1.</span> Sign up</h3>
         <p>Email and phone number. Takes a minute.</p>
         
       </li>
       <li class="step">
         <svg class="step-ico" aria-hidden="true" focusable="false"><use href="#i-step-02"/></svg>
+        <div class="step-art" data-shape="s02" aria-hidden="true"><svg viewBox="0 0 480 260" focusable="false"><path class="iso iso-fill" d="M305.9 218L219.3 268L219.3 274L305.9 224Z"/><path class="iso iso-fill" d="M63.4 178L219.3 268L219.3 274L63.4 184Z"/><path class="iso iso-fill" d="M150 128L305.9 218L219.3 268L63.4 178Z"/><path class="iso" d="M150 142L191.6 166L139.6 196L98 172Z"/><path class="sa-dim" d="M198.5 178L264.3 216"/><path class="sa-dim" d="M182.9 187L231.4 215"/><path class="sa-dim" d="M167.3 196L224.5 229"/><path class="sa-mrz" d="M85.9 179L215.8 254"/><path class="sa-scanc" d="M150 128L63.4 178"/><path class="sa-link" d="M372 90L330 120"/><circle class="iso-node sa-okc sa-ok" cx="326" cy="123" r="6"/><circle class="iso iso-fill" cx="400" cy="70" r="34"/><circle class="iso" cx="400" cy="62" r="11"/><path class="iso" d="M382 92a18 14 0 0 1 36 0"/></svg></div>
+
         <h3><span class="step-n num">2.</span> Verification</h3>
         <p>Confirm your identity with a photo of your ID and a selfie. Deposits are available only after this.</p>
         <p class="step-hint"><svg aria-hidden="true"><use href="#i-doc"/></svg>Passport or ID card, about 10 minutes</p>
       </li>
       <li class="step">
         <svg class="step-ico" aria-hidden="true" focusable="false"><use href="#i-step-03"/></svg>
+        <div class="step-art" data-shape="s03" aria-hidden="true"><svg viewBox="0 0 480 260" focusable="false"><g class="art-links"><path d="M96 89H150L200 122"/><path d="M96 189H150L200 138"/><path d="M280 130H378"/></g><g class="iso"><path class="iso-fill" d="M52 65l22 11v24l-22-11z"/><path class="iso-fill" d="M74 76l22-11v24l-22 11z"/><path class="iso-fill" d="M74 54l22 11-22 11-22-11z"/></g><g class="iso iso-dash"><path class="iso-fill" d="M52 165l22 11v24l-22-11z"/><path class="iso-fill" d="M74 176l22-11v24l-22 11z"/><path class="iso-fill" d="M74 154l22 11-22 11-22-11z"/></g><path class="iso iso-dash" d="M240 90L274.6 110L274.6 150L240 170L205.4 150L205.4 110Z"/><path class="iso" d="M240 100L266 115L266 145L240 160L214 145L214 115Z"/><path class="sa-tick" d="M228 131l8 8 16-17"/><g class="iso"><path class="iso-fill" d="M378 105l26 13v30l-26-13z"/><path class="iso-fill" d="M404 118l26-13v30l-26 13z"/><path class="iso-fill" d="M404 92l26 13-26 13-26-13z"/></g><circle class="sa-dot" r="4"><animateMotion dur="3s" repeatCount="indefinite" path="M96 89H150L200 122L280 130H378"/></circle><circle class="sa-dot" r="4"><animateMotion dur="3s" begin="-1.5s" repeatCount="indefinite" path="M96 189H150L200 138L280 130H378"/></circle></svg></div>
+
         <h3><span class="step-n num">3.</span> Deposit</h3>
         <p>Send coins to your address or buy them at ObmenAT24. Every transfer passes an AML check.</p>
         
       </li>
       <li class="step">
         <svg class="step-ico" aria-hidden="true" focusable="false"><use href="#i-step-04"/></svg>
+        <div class="step-art" data-shape="s04" aria-hidden="true"><svg viewBox="0 0 480 260" focusable="false"><g class="iso-coin sa-acc" style="--j:0"><path class="iso iso-dash iso-fill" d="M126 205V214A44 15 0 0 0 214 214V205A44 15 0 0 1 126 205Z"/><ellipse class="iso iso-dash iso-fill" cx="170" cy="205" rx="44" ry="15"/></g><g class="iso-coin sa-acc" style="--j:1"><path class="iso iso-dash iso-fill" d="M126 196V205A44 15 0 0 0 214 205V196A44 15 0 0 1 126 196Z"/><ellipse class="iso iso-dash iso-fill" cx="170" cy="196" rx="44" ry="15"/></g><g class="iso-coin sa-acc" style="--j:2"><path class="iso iso-dash iso-fill" d="M126 187V196A44 15 0 0 0 214 196V187A44 15 0 0 1 126 187Z"/><ellipse class="iso iso-dash iso-fill" cx="170" cy="187" rx="44" ry="15"/></g><g class="iso-coin sa-acc" style="--j:3"><path class="iso iso-dash iso-fill" d="M126 178V187A44 15 0 0 0 214 187V178A44 15 0 0 1 126 178Z"/><ellipse class="iso iso-dash iso-fill" cx="170" cy="178" rx="44" ry="15"/></g><g class="iso-coin sa-acc" style="--j:4"><path class="iso iso-dash iso-fill" d="M126 169V178A44 15 0 0 0 214 178V169A44 15 0 0 1 126 169Z"/><ellipse class="iso iso-dash iso-fill" cx="170" cy="169" rx="44" ry="15"/></g><g class="iso-coin sa-acc" style="--j:5"><path class="iso iso-dash iso-fill" d="M126 160V169A44 15 0 0 0 214 169V160A44 15 0 0 1 126 160Z"/><ellipse class="iso iso-dash iso-fill" cx="170" cy="160" rx="44" ry="15"/></g><g class="iso-coin sa-acc" style="--j:6"><path class="iso iso-dash iso-fill" d="M126 151V160A44 15 0 0 0 214 160V151A44 15 0 0 1 126 151Z"/><ellipse class="iso iso-dash iso-fill" cx="170" cy="151" rx="44" ry="15"/></g><g class="iso-coin sa-acc" style="--j:7"><path class="iso iso-dash iso-fill" d="M126 142V151A44 15 0 0 0 214 151V142A44 15 0 0 1 126 142Z"/><ellipse class="iso iso-dash iso-fill" cx="170" cy="142" rx="44" ry="15"/></g><g class="iso-coin sa-acc" style="--j:8"><path class="iso iso-dash iso-fill" d="M126 133V142A44 15 0 0 0 214 142V133A44 15 0 0 1 126 133Z"/><ellipse class="iso iso-dash iso-fill" cx="170" cy="133" rx="44" ry="15"/></g><path class="sa-link" d="M222 120h56"/><path class="sa-link" d="M268 112l10 8-10 8"/><g class="sa-payout"><g class="iso-coin " style="--j:0"><path class="iso iso-fill" d="M286 205V214A44 15 0 0 0 374 214V205A44 15 0 0 1 286 205Z"/><ellipse class="iso iso-fill" cx="330" cy="205" rx="44" ry="15"/></g><g class="iso-coin " style="--j:1"><path class="iso iso-fill" d="M286 196V205A44 15 0 0 0 374 205V196A44 15 0 0 1 286 196Z"/><ellipse class="iso iso-fill" cx="330" cy="196" rx="44" ry="15"/></g><g class="iso-coin " style="--j:2"><path class="iso iso-fill" d="M286 187V196A44 15 0 0 0 374 196V187A44 15 0 0 1 286 187Z"/><ellipse class="iso iso-fill" cx="330" cy="187" rx="44" ry="15"/></g><g class="iso-coin " style="--j:3"><path class="iso iso-fill" d="M286 178V187A44 15 0 0 0 374 187V178A44 15 0 0 1 286 178Z"/><ellipse class="iso iso-fill" cx="330" cy="178" rx="44" ry="15"/></g><g class="iso-coin " style="--j:4"><path class="iso iso-fill" d="M286 169V178A44 15 0 0 0 374 178V169A44 15 0 0 1 286 169Z"/><ellipse class="iso iso-fill" cx="330" cy="169" rx="44" ry="15"/></g><g class="iso-coin " style="--j:5"><path class="iso iso-fill" d="M286 160V169A44 15 0 0 0 374 169V160A44 15 0 0 1 286 160Z"/><ellipse class="iso iso-fill" cx="330" cy="160" rx="44" ry="15"/></g><g class="iso-coin " style="--j:6"><path class="iso iso-fill" d="M286 151V160A44 15 0 0 0 374 160V151A44 15 0 0 1 286 151Z"/><ellipse class="iso iso-fill" cx="330" cy="151" rx="44" ry="15"/></g><g class="iso-coin " style="--j:7"><path class="iso iso-fill" d="M286 142V151A44 15 0 0 0 374 151V142A44 15 0 0 1 286 142Z"/><ellipse class="iso iso-fill" cx="330" cy="142" rx="44" ry="15"/></g><g class="iso-coin " style="--j:8"><path class="iso iso-fill" d="M286 133V142A44 15 0 0 0 374 142V133A44 15 0 0 1 286 133Z"/><ellipse class="iso iso-fill" cx="330" cy="133" rx="44" ry="15"/></g></g></svg></div>
+
         <h3><span class="step-n num">4.</span> Earnings</h3>
         <p>Choose a plan. Earnings show in your account daily and are paid out monthly.</p>
         
@@ -405,11 +317,44 @@ if(String(u.utm_source||'').toLowerCase()==='obmenat24'){d.setAttribute('data-pa
 
 <section class="block" id="source">
   <div class="wrap">
-    <div class="sec-head"><h2>Where the return comes from</h2><p>We explain the source of return for each coin separately.</p></div>
-    <div class="sources">
-      <div class="src"><b>ETH, SOL</b><div><span class="src-label">Source</span><p>Staking: coins help secure the network, and the network pays rewards.</p></div></div>
-      <div class="src"><b>USDT, USDC, BTC</b><div><span class="src-label">Source</span><p>Placement in vetted protocols and collateralised loans. The mechanism will be described in the agreement.</p></div></div>
-      <div class="src"><b>All coins</b><div><span class="src-label">Payout currency</span><p>You earn in the same coin you deposited.</p></div></div>
+    <div class="sec-head"><h2>Where the return comes from</h2><p>We explain the source of return for each coin separately</p></div>
+    <div class="sources-grid">
+      <article class="src-tile src-stake">
+        <div class="src-art" aria-hidden="true">
+          <svg viewBox="0 0 320 190" focusable="false"><g class="art-links"><path d="M106 60 58 112"/><path d="M106 60 122 112"/><path d="M214 60 186 112"/><path d="M214 60 250 112"/><path d="M76 141H104"/><path d="M140 141H168"/><path d="M204 141H232"/></g><g class="iso art-block" style="--k:0"><path class="iso-fill" d="M40 121l18 9v20l-18-9z"/><path class="iso-fill" d="M58 130l18-9v20l-18 9z"/><path class="iso-fill iso-top" d="M58 112l18 9-18 9-18-9z"/></g><g class="iso art-block" style="--k:1"><path class="iso-fill" d="M104 121l18 9v20l-18-9z"/><path class="iso-fill" d="M122 130l18-9v20l-18 9z"/><path class="iso-fill iso-top" d="M122 112l18 9-18 9-18-9z"/></g><g class="iso art-block" style="--k:2"><path class="iso-fill" d="M168 121l18 9v20l-18-9z"/><path class="iso-fill" d="M186 130l18-9v20l-18 9z"/><path class="iso-fill iso-top" d="M186 112l18 9-18 9-18-9z"/></g><g class="iso art-block" style="--k:3"><path class="iso-fill" d="M232 121l18 9v20l-18-9z"/><path class="iso-fill" d="M250 130l18-9v20l-18 9z"/><path class="iso-fill iso-top" d="M250 112l18 9-18 9-18-9z"/></g><g class="art-dots"><circle r="4"><animateMotion dur="3s" repeatCount="indefinite" path="M58 112 106 60"/></circle><circle r="4"><animateMotion dur="3s" begin="-.75s" repeatCount="indefinite" path="M122 112 106 60"/></circle><circle r="4"><animateMotion dur="3s" begin="-1.5s" repeatCount="indefinite" path="M186 112 214 60"/></circle><circle r="4"><animateMotion dur="3s" begin="-2.25s" repeatCount="indefinite" path="M250 112 214 60"/></circle></g><g class="art-c"><circle class="art-cc" cx="106" cy="44" r="16"/><use class="art-cg" href="#i-eth" x="98" y="36" width="16" height="16"/></g><g class="art-c"><circle class="art-cc" cx="214" cy="44" r="16"/><use class="art-cg" href="#i-sol" x="206" y="36" width="16" height="16"/></g></svg>
+          
+          
+        </div>
+        <div class="src-body">
+          <p class="src-coins"><span class="src-discs" aria-hidden="true"><span class="coin coin-sm coin-eth"><svg><use href="#i-eth"/></svg></span><span class="coin coin-sm coin-sol"><svg><use href="#i-sol"/></svg></span></span><b>ETH, SOL</b></p>
+          <span class="src-label">Source</span>
+          <p class="src-text">Staking: coins help secure the network, and the network pays rewards.</p>
+        </div>
+      </article>
+      <article class="src-tile src-layers">
+        <div class="src-art" aria-hidden="true">
+          
+          <svg viewBox="0 0 320 190" focusable="false"><g class="art-links"><path d="M55 50C90 50 92 82 122 86"/><path d="M55 95H118"/><path d="M55 140C90 140 92 108 122 104"/><path d="M202 95H226V120"/></g><path class="iso iso-dash" d="M160 49L199.8 72L199.8 118L160 141L120.2 118L120.2 72Z"/><path class="iso" d="M160 59L191.2 77L191.2 113L160 131L128.8 113L128.8 77Z"/><path class="iso iso-fill" d="M160 94l20 10-20 10-20-10z"/><path class="iso iso-fill" d="M160 84l20 10-20 10-20-10z"/><path class="iso iso-fill" d="M160 74l20 10-20 10-20-10z"/><g class="iso-coin " style="--j:0"><path class="iso iso-fill" d="M220 160V166A22 8 0 0 0 264 166V160A22 8 0 0 1 220 160Z"/><ellipse class="iso iso-fill" cx="242" cy="160" rx="22" ry="8"/></g><g class="iso-coin " style="--j:1"><path class="iso iso-fill" d="M220 154V160A22 8 0 0 0 264 160V154A22 8 0 0 1 220 154Z"/><ellipse class="iso iso-fill" cx="242" cy="154" rx="22" ry="8"/></g><g class="iso-coin " style="--j:2"><path class="iso iso-fill" d="M220 148V154A22 8 0 0 0 264 154V148A22 8 0 0 1 220 148Z"/><ellipse class="iso iso-fill" cx="242" cy="148" rx="22" ry="8"/></g><g class="iso-coin " style="--j:3"><path class="iso iso-fill" d="M220 142V148A22 8 0 0 0 264 148V142A22 8 0 0 1 220 142Z"/><ellipse class="iso iso-fill" cx="242" cy="142" rx="22" ry="8"/></g><g class="iso-coin " style="--j:4"><path class="iso iso-fill" d="M220 136V142A22 8 0 0 0 264 142V136A22 8 0 0 1 220 136Z"/><ellipse class="iso iso-fill" cx="242" cy="136" rx="22" ry="8"/></g><g class="iso-coin " style="--j:5"><path class="iso iso-fill" d="M220 130V136A22 8 0 0 0 264 136V130A22 8 0 0 1 220 130Z"/><ellipse class="iso iso-fill" cx="242" cy="130" rx="22" ry="8"/></g><g class="iso-coin " style="--j:6"><path class="iso iso-fill" d="M220 124V130A22 8 0 0 0 264 130V124A22 8 0 0 1 220 124Z"/><ellipse class="iso iso-fill" cx="242" cy="124" rx="22" ry="8"/></g><g class="iso-coin art-loancoin" style="--j:0"><path class="iso iso-dash iso-fill" d="M272 160V166A18 7 0 0 0 308 166V160A18 7 0 0 1 272 160Z"/><ellipse class="iso iso-dash iso-fill" cx="290" cy="160" rx="18" ry="7"/></g><g class="iso-coin art-loancoin" style="--j:1"><path class="iso iso-dash iso-fill" d="M272 154V160A18 7 0 0 0 308 160V154A18 7 0 0 1 272 154Z"/><ellipse class="iso iso-dash iso-fill" cx="290" cy="154" rx="18" ry="7"/></g><g class="iso-coin art-loancoin" style="--j:2"><path class="iso iso-dash iso-fill" d="M272 148V154A18 7 0 0 0 308 154V148A18 7 0 0 1 272 148Z"/><ellipse class="iso iso-dash iso-fill" cx="290" cy="148" rx="18" ry="7"/></g><g class="art-dots"><circle r="4"><animateMotion dur="3s" repeatCount="indefinite" path="M55 50C90 50 92 82 122 86H202H226V120"/></circle><circle r="4"><animateMotion dur="3s" begin="-1s" repeatCount="indefinite" path="M55 95H226V120"/></circle><circle r="4"><animateMotion dur="3s" begin="-2s" repeatCount="indefinite" path="M55 140C90 140 92 108 122 104H202H226V120"/></circle></g><g class="art-c"><circle class="art-cc" cx="40" cy="50" r="15"/><use class="art-cg" href="#i-usdt" x="32.5" y="42.5" width="15" height="15"/></g><g class="art-c"><circle class="art-cc" cx="40" cy="95" r="15"/><use class="art-cg" href="#i-usdc" x="32.5" y="87.5" width="15" height="15"/></g><g class="art-c"><circle class="art-cc" cx="40" cy="140" r="15"/><use class="art-cg" href="#i-btc" x="32.5" y="132.5" width="15" height="15"/></g></svg>
+          
+        </div>
+        <div class="src-body">
+          <p class="src-coins"><span class="src-discs" aria-hidden="true"><span class="coin coin-sm coin-usdt"><svg><use href="#i-usdt"/></svg></span><span class="coin coin-sm coin-usdc"><svg><use href="#i-usdc"/></svg></span><span class="coin coin-sm coin-btc"><svg><use href="#i-btc"/></svg></span></span><b>USDT, USDC, BTC</b></p>
+          <span class="src-label">Source</span>
+          <p class="src-text">Placement in vetted protocols and collateralised loans. The mechanism will be described in the agreement.</p>
+        </div>
+      </article>
+      <article class="src-tile src-cycle">
+        <div class="src-art" aria-hidden="true">
+          
+          
+          <svg viewBox="0 0 320 190" focusable="false"><circle class="iso" cx="160" cy="95" r="80"/><circle class="iso iso-dash" cx="160" cy="95" r="61"/><circle class="iso" cx="160" cy="95" r="40"/><g class="art-rot"><circle class="iso-node" cx="221" cy="95" r="5"/><circle class="iso-node" cx="129.5" cy="42.2" r="5"/><circle class="iso-node" cx="129.5" cy="147.8" r="5"/></g><g class="art-rot2"><circle class="iso-node" cx="160" cy="15" r="5"/></g><g class="art-cyc" style="--k:0"><g class="art-c"><circle class="art-cc" cx="160" cy="95" r="18"/><use class="art-cg" href="#i-usdt" x="151" y="86" width="18" height="18"/></g></g><g class="art-cyc" style="--k:1"><g class="art-c"><circle class="art-cc" cx="160" cy="95" r="18"/><use class="art-cg" href="#i-usdc" x="151" y="86" width="18" height="18"/></g></g><g class="art-cyc" style="--k:2"><g class="art-c"><circle class="art-cc" cx="160" cy="95" r="18"/><use class="art-cg" href="#i-btc" x="151" y="86" width="18" height="18"/></g></g><g class="art-cyc" style="--k:3"><g class="art-c"><circle class="art-cc" cx="160" cy="95" r="18"/><use class="art-cg" href="#i-eth" x="151" y="86" width="18" height="18"/></g></g><g class="art-cyc" style="--k:4"><g class="art-c"><circle class="art-cc" cx="160" cy="95" r="18"/><use class="art-cg" href="#i-sol" x="151" y="86" width="18" height="18"/></g></g></svg>
+        </div>
+        <div class="src-body">
+          <p class="src-coins"><span class="src-discs" aria-hidden="true"><span class="coin coin-sm coin-usdt"><svg><use href="#i-usdt"/></svg></span><span class="coin coin-sm coin-usdc"><svg><use href="#i-usdc"/></svg></span><span class="coin coin-sm coin-btc"><svg><use href="#i-btc"/></svg></span><span class="coin coin-sm coin-eth"><svg><use href="#i-eth"/></svg></span><span class="coin coin-sm coin-sol"><svg><use href="#i-sol"/></svg></span></span><b>All coins</b></p>
+          <span class="src-label">Payout currency</span>
+          <p class="src-text">You earn in the same coin you deposited.</p>
+        </div>
+      </article>
       
     </div>
   </div>
@@ -421,6 +366,13 @@ if(String(u.utm_source||'').toLowerCase()==='obmenat24'){d.setAttribute('data-pa
     <div class="trust">
       <article class="trust-card">
         <svg class="trust-ic3d" aria-hidden="true" focusable="false"><use href="#i-3d-id"/></svg>
+        <div class="trust-art" data-shape="t-id" aria-hidden="true"><svg viewBox="0 0 320 140" focusable="false">
+            <rect class="sa-frame" x="70" y="16" width="180" height="108" rx="8"/>
+            <rect class="sa-field" x="86" y="32" width="48" height="60" rx="4"/>
+            <path class="sa-dim" d="M148 42h80M148 58h60M148 74h70"/><path class="sa-mrz" d="M86 108h148"/>
+            <path class="sa-scanh" d="M64 16h192"/>
+          </svg></div>
+
         <h3>Identity check (KYC)</h3>
         <p>Before your first deposit we confirm your identity with an ID and a selfie. For large amounts we may ask about the source of funds.</p>
         
@@ -428,6 +380,15 @@ if(String(u.utm_source||'').toLowerCase()==='obmenat24'){d.setAttribute('data-pa
       </article>
       <article class="trust-card">
         <svg class="trust-ic3d" aria-hidden="true" focusable="false"><use href="#i-3d-check"/></svg>
+        <div class="trust-art" data-shape="t-check" aria-hidden="true"><svg viewBox="0 0 320 140" focusable="false">
+            <g class="sa-src"><rect x="34" y="24" width="10" height="10"/><rect x="34" y="65" width="10" height="10"/><rect x="34" y="106" width="10" height="10"/></g>
+            <path class="sa-link" d="M44 29h56l50 41M44 70h106M44 111h56l50-41"/>
+            <rect class="sa-gate2" x="150" y="50" width="40" height="40" rx="6"/>
+            <path class="sa-link" d="M190 62h96"/><rect class="sa-node" x="285" y="57" width="10" height="10"/>
+            <path class="sa-stop" d="M190 80h40"/><path class="sa-x" d="M236 74l12 12M248 74l-12 12"/>
+            <circle class="sa-dot sa-d1" cx="44" cy="29" r="4"/><circle class="sa-dot sa-d3" cx="44" cy="111" r="4"/>
+          </svg></div>
+
         <h3>AML check on every transfer</h3>
         <p>The sending wallet is automatically screened for links to fraud, sanctions and stolen funds. Funds from high-risk addresses are not credited until a manual review.</p>
         
@@ -435,6 +396,14 @@ if(String(u.utm_source||'').toLowerCase()==='obmenat24'){d.setAttribute('data-pa
       </article>
       <article class="trust-card">
         <svg class="trust-ic3d" aria-hidden="true" focusable="false"><use href="#i-3d-wallet"/></svg>
+        <div class="trust-art" data-shape="t-wallet" aria-hidden="true"><svg viewBox="0 0 320 140" focusable="false">
+            <rect class="sa-row" x="24" y="12" width="272" height="22" rx="3"/>
+            <g class="sa-dim"><path d="M36 23h120M36 47h96M36 71h112M36 95h88M36 119h104"/></g>
+            <g class="sa-ok2"><rect x="270" y="18" width="10" height="10"/><rect x="270" y="42" width="10" height="10"/><rect x="270" y="90" width="10" height="10"/><rect x="270" y="114" width="10" height="10"/></g>
+            <rect class="sa-warn" x="270" y="66" width="10" height="10"/>
+            <path class="sa-rule" d="M24 35h272M24 59h272M24 83h272M24 107h272"/>
+          </svg></div>
+
         <h3>Wallet monitoring</h3>
         <p>Deposit and withdrawal addresses are checked on every operation for the whole term. Withdrawals go only to verified addresses.</p>
         
@@ -442,6 +411,8 @@ if(String(u.utm_source||'').toLowerCase()==='obmenat24'){d.setAttribute('data-pa
       </article>
       <article class="trust-card">
         <svg class="trust-ic3d" aria-hidden="true" focusable="false"><use href="#i-3d-building"/></svg>
+        <div class="trust-art" data-shape="t-building" aria-hidden="true"><svg viewBox="0 0 320 140" focusable="false"><g class="art-links"><path d="M124 44v8M164 44v8M204 44v8M144 76v8M184 76v8"/><path d="M262 92H186"/></g><g class="iso"><path class="iso-fill" d="M96 21l14 7v15l-14-7z"/><path class="iso-fill" d="M110 28l14-7v15l-14 7z"/><path class="iso-fill" d="M110 14l14 7-14 7-14-7z"/></g><g class="iso"><path class="iso-fill" d="M136 21l14 7v15l-14-7z"/><path class="iso-fill" d="M150 28l14-7v15l-14 7z"/><path class="iso-fill" d="M150 14l14 7-14 7-14-7z"/></g><g class="iso"><path class="iso-fill" d="M176 21l14 7v15l-14-7z"/><path class="iso-fill" d="M190 28l14-7v15l-14 7z"/><path class="iso-fill" d="M190 14l14 7-14 7-14-7z"/></g><g class="iso"><path class="iso-fill" d="M116 53l14 7v15l-14-7z"/><path class="iso-fill" d="M130 60l14-7v15l-14 7z"/><path class="iso-fill" d="M130 46l14 7-14 7-14-7z"/></g><g class="iso"><path class="iso-fill" d="M156 53l14 7v15l-14-7z"/><path class="iso-fill" d="M170 60l14-7v15l-14 7z"/><path class="iso-fill" d="M170 46l14 7-14 7-14-7z"/></g><g class="iso"><path class="iso-fill" d="M136 85l14 7v15l-14-7z"/><path class="iso-fill" d="M150 92l14-7v15l-14 7z"/><path class="iso-fill" d="M150 78l14 7-14 7-14-7z"/></g><g class="iso iso-dash"><path class="iso-fill" d="M262 81l14 7v15l-14-7z"/><path class="iso-fill" d="M276 88l14-7v15l-14 7z"/><path class="iso-fill" d="M276 74l14 7-14 7-14-7z"/></g><circle class="sa-dot sa-move" cx="262" cy="92" r="4"/></svg></div>
+
         <h3>Custody and legal entity</h3>
         <p>Service provided by Grove, Panama. Most assets are held in cold wallets. The agreement is available before sign-up.</p>
         <a class="trust-link" href="agreement.html" target="_blank" rel="noopener">Read the agreement</a>
@@ -513,7 +484,7 @@ if(String(u.utm_source||'').toLowerCase()==='obmenat24'){d.setAttribute('data-pa
     <p class="foot-copy">© 2026 Grove</p>
   </div>
 </footer>
-<script src="../assets/app.js?v=2063a576" defer></script>
+<script src="../assets/app.js?v=31b876fd" defer></script>
 </body>
 </html>
 
