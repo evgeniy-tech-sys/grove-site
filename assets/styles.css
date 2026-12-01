@@ -2188,3 +2188,10 @@ html .hero .facts span{color:var(--muted)}
 }
 @media (max-width:1279px){html .hero .facts b,html .hero .facts span{font-size:16px}}
 @media (max-width:399px){html .hero .facts li{padding-inline:14px;gap:0 6px}html .hero .facts b,html .hero .facts span{font-size:15px}}
+
+/* every see-through control is frosted like "Calculate income": it blurs what is behind it and has a dense base,
+   at rest and on hover, so the backdrop dots never show through */
+html .nav-menu a,html .lang,html .icon-btn,html .seg span,html .tag,html .chip,html .coin-btn,html .menu-btn,html .burger,html .site-header .btn-ghost{
+  -webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1)}
+html .nav-menu a,html .lang,html .icon-btn,html .tag,html .chip{background:color-mix(in srgb,var(--paper) 72%,transparent)}
+html .nav-menu a:hover,html .nav-menu a:focus-visible,html .icon-btn:hover,html .icon-btn:focus-visible{background:color-mix(in srgb,#4fcb9d 12%,color-mix(in srgb,var(--paper) 82%,transparent))}
