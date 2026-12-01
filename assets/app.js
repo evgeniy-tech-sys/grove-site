@@ -760,216 +760,322 @@
   Array.prototype.forEach.call(arts, setup);
 })();
 
-/* "holo" style: the first screen's object, a glyph sculpture (after the reference screen recording).
-   A solid object is ray-marched into a grid of round dots: lit faces get large dots in the ink colour,
-   half-lit faces large green dots, the dark side thins out to small dots. The object
-   turns and melts from one form into the next: the Grove logo becomes the turning Earth and back again. Stops off-screen and in hidden tabs; reduced motion draws one still frame. */
+/* "holo" style: the first screen's object as a real 3D model (after the owner's brief "3D Model Prompt"):
+   a full cube of twelve hollow triangular frames, two on each of its six faces, every face split along the
+   same diagonal, so the three faces toward the viewer read as the reference render and it stays a cube from
+   every side. Frames stand back from the cube's edges by their own depth, so neighbours on adjacent faces
+   never cut into each other. Each frame is a solid sweep: a rounded-rectangle section (the bevel)
+   carried round a triangle with rounded corners, so the mesh is closed and smooth from every side.
+   Material per the brief: electric cobalt chrome (base #0033DD, metallic 1, roughness about 0.1) under a
+   clear coat; drawn with WebGL and a small studio of soft boxes, so the reflections slide over the bars as
+   it turns. No library.
+   It turns slowly with a gentle wobble and every 8-12 s makes a full flip. Drag it: it turns the way it is
+   pulled; a throw keeps it spinning and it slows down by itself.
+   Without WebGL the rendered picture (the next block) stays instead. Stops off-screen and in hidden tabs;
+   reduced motion draws a still model that dragging still turns, without the throw. */
 (function () {
   'use strict';
   var box = document.querySelector('.holo');
-  var canvas = box && box.querySelector('canvas');
-  if (!canvas || !window.requestAnimationFrame) return;
-  var ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  box.classList.add('is-glyph');
+  if (!box || !window.requestAnimationFrame || !window.Float32Array) return;
+  var canvas = document.createElement('canvas');
+  canvas.className = 'holo-gl';
+  var gl = null;
+  try { gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true }) || canvas.getContext('experimental-webgl'); } catch (e) {}
+  if (!gl) return;
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var sqrt = Math.sqrt, abs = Math.abs, max = Math.max, min = Math.min;
 
-  function len2(x, y) { return sqrt(x * x + y * y); }
-  function len3(x, y, z) { return sqrt(x * x + y * y + z * z); }
-  function rbox(px, py, pz, b, r) {
-    var qx = abs(px) - b + r, qy = abs(py) - b + r, qz = abs(pz) - b + r;
-    return len3(max(qx, 0), max(qy, 0), max(qz, 0)) + min(max(qx, max(qy, qz)), 0) - r;
-  }
-  function extrude(d2, z, h) { var wx = d2, wy = abs(z) - h; return min(max(wx, wy), 0) + len2(max(wx, 0), max(wy, 0)); }
-  function cylZ(x, y, z, r, h) { return extrude(len2(x, y) - r, z, h); }
-  function torus(x, y, z, R, r) { var q = len2(x, z) - R; return len2(q, y) - r; }
+  function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
+  function add(a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }
+  function mulv(a, k) { return [a[0] * k, a[1] * k, a[2] * k]; }
+  function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+  function len(a) { return Math.sqrt(dot(a, a)); }
+  function norm(a) { var l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }
 
-  /* the sprout from the logo as a polyline in object units */
-  var SP = [];
+  /* ---- the model ---- */
+  var BW = 0.18, BD = 0.11, BEV = 0.036, GAP = 0.09, EGAP = 0.03, RC = 0.13;   /* bar width, depth, bevel, gap across a face's diagonal, gap at the cube's edges, corner radius */
+  var pos = [], nrm = [], idx = [];
+  /* the section: a rounded rectangle across the bar (u, outward in the face) and into the cube (v) */
+  var prof = [];
   (function () {
-    function cub(p0, p1, p2, p3, n, out) {
-      for (var i = 0; i <= n; i++) {
-        var t = i / n, u = 1 - t;
-        out.push([u * u * u * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t * t * t * p3[0],
-                  u * u * u * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t * t * t * p3[1]]);
+    var hu = BW / 2 - BEV, steps = 5;
+    var cs = [[hu, -BEV, 0], [-hu, -BEV, Math.PI / 2], [-hu, -BD + BEV, Math.PI], [hu, -BD + BEV, Math.PI * 1.5]];
+    cs.forEach(function (c) {
+      for (var s = 0; s <= steps; s++) {
+        var a = c[2] + s / steps * Math.PI / 2, nu = Math.cos(a), nv = Math.sin(a);
+        prof.push([c[0] + nu * BEV, c[1] + nv * BEV, nu, nv]);
+      }
+    });
+  })();
+  function frame(P, n) {   /* P: the bar's centre line, a triangle in the face plane; n: the face's outward normal */
+    var I = mulv(add(add(P[0], P[1]), P[2]), 1 / 3);
+    /* the path: round each corner with radius RC; tangents exact */
+    var path = [];
+    for (var i = 0; i < 3; i++) {
+      var V = P[i], Vp = P[(i + 2) % 3], Vn = P[(i + 1) % 3];
+      var a = norm(sub(V, Vp)), b = norm(sub(Vn, V));
+      var th = Math.acos(Math.max(-1, Math.min(1, -dot(a, b))));
+      var t = RC / Math.tan(th / 2), cen = add(V, mulv(norm(sub(b, a)), RC / Math.sin(th / 2)));
+      var S = sub(V, mulv(a, t)), E = add(V, mulv(b, t));
+      var sv = norm(sub(S, cen)), ev = norm(sub(E, cen)), ph = Math.acos(Math.max(-1, Math.min(1, dot(sv, ev))));
+      var sg = dot(cross(n, sv), a) < 0 ? -1 : 1, steps = 14;
+      for (var s = 0; s <= steps; s++) {
+        var q = s / steps, w1 = Math.sin((1 - q) * ph) / Math.sin(ph), w2 = Math.sin(q * ph) / Math.sin(ph);
+        var r = norm(add(mulv(sv, w1), mulv(ev, w2)));
+        path.push({ p: add(cen, mulv(r, RC)), t: mulv(cross(n, r), sg) });
       }
     }
-    var arch = [];
-    cub([8, 19], [8, 14], [11, 10], [14, 8], 6, arch);
-    var right = []; cub([14, 8], [17, 10], [20, 14], [20, 19], 6, right); right.shift();
-    arch = arch.concat(right);
-    function m(p) { return [(p[0] - 14) / 5.2, -(p[1] - 14.5) / 5.2]; }
-    for (var i = 0; i < arch.length - 1; i++) SP.push(m(arch[i]).concat(m(arch[i + 1])));
-    SP.push(m([14, 9]).concat(m([14, 21])));
-  })();
-  function sprout2(x, y) {   /* distance to the sprout strokes in the x-y plane */
-    var d = 1e9;
-    for (var i = 0; i < SP.length; i++) {
-      var s = SP[i], bx = s[2] - s[0], by = s[3] - s[1], ax = x - s[0], ay = y - s[1];
-      var h = max(0, min(1, (ax * bx + ay * by) / (bx * bx + by * by)));
-      var dx = ax - bx * h, dy = ay - by * h, q = dx * dx + dy * dy;
-      if (q < d) d = q;
+    var o = pos.length / 3, np = path.length, nq = prof.length;
+    path.forEach(function (pt) {
+      var out = cross(pt.t, n);
+      if (dot(out, sub(pt.p, I)) < 0) out = mulv(out, -1);   /* across the bar, pointing away from the hole */
+      prof.forEach(function (q) {
+        var p = add(add(pt.p, mulv(out, q[0])), mulv(n, q[1])), m = norm(add(mulv(out, q[2]), mulv(n, q[3])));
+        pos.push(p[0], p[1], p[2]); nrm.push(m[0], m[1], m[2]);
+      });
+    });
+    for (var i2 = 0; i2 < np; i2++) for (var j = 0; j < nq; j++) {
+      var a0 = o + i2 * nq + j, a1 = o + ((i2 + 1) % np) * nq + j, b0 = o + i2 * nq + (j + 1) % nq, b1 = o + ((i2 + 1) % np) * nq + (j + 1) % nq;
+      idx.push(a0, a1, b1, a0, b1, b0);
     }
-    return sqrt(d);
   }
+  /* all six faces of the cube [-1,1]^3. On a face with local axes (u, v), the two triangles share the
+     diagonal u = v. Each centre line is the triangle pulled in from the cube's edges by the bar's depth,
+     the edge gap and half the bar, and from the diagonal by half the gap and half the bar. */
+  var e = BD + EGAP + BW / 2, dg = (GAP / 2 + BW / 2) * Math.SQRT2, lo = -1 + e, hi = 1 - e;
+  var T1 = [[lo + dg, lo], [hi, lo], [hi, hi - dg]], T2 = [[lo, lo + dg], [hi - dg, hi], [lo, hi]];
+  [0, 1, 2].forEach(function (ax) {
+    [1, -1].forEach(function (sg) {
+      var u = (ax + 1) % 3, v = (ax + 2) % 3, n = [0, 0, 0]; n[ax] = sg;
+      var at = function (q) { var p = [0, 0, 0]; p[ax] = sg; p[u] = q[0]; p[v] = q[1]; return p; };
+      frame(T1.map(at), n); frame(T2.map(at), n);
+    });
+  });
 
-  var GT = 0;   /* the globe's own spin, set every frame */
-  /* a coarse land map: 72 x 36 cells of 5 degrees, rows from the north, each row a list of [from, to] columns */
-  var LANDROWS = [
-    [], [[16, 22], [24, 32]], [[12, 21], [22, 32], [39, 39], [55, 58]],
-    [[4, 8], [10, 21], [25, 31], [40, 42], [48, 71]],
-    [[3, 8], [8, 24], [26, 30], [32, 32], [38, 44], [44, 71]],
-    [[3, 8], [9, 16], [20, 24], [37, 42], [42, 70]],
-    [[10, 17], [21, 24], [35, 35], [38, 40], [41, 67], [68, 68]],
-    [[10, 24], [35, 36], [36, 63], [64, 64]],
-    [[11, 23], [35, 44], [44, 62], [64, 64]],
-    [[11, 22], [34, 36], [38, 41], [41, 61], [64, 64]],
-    [[11, 20], [34, 38], [41, 44], [44, 60], [61, 61], [63, 63]],
-    [[12, 19], [34, 42], [43, 47], [48, 60]],
-    [[13, 16], [19, 19], [33, 42], [43, 47], [48, 59]],
-    [[15, 16], [20, 20], [32, 43], [44, 47], [50, 53], [54, 58]],
-    [[17, 18], [32, 43], [44, 46], [50, 52], [55, 57], [60, 60]],
-    [[18, 19], [32, 45], [51, 51], [55, 57], [60, 60]],
-    [[20, 24], [33, 45], [52, 52], [56, 56]],
-    [[20, 26], [37, 44], [56, 59]],
-    [[20, 27], [38, 43], [56, 57], [59, 60], [63, 65]],
-    [[20, 28], [38, 43], [57, 58], [64, 65]],
-    [[20, 28], [38, 43], [45, 45], [62, 64]],
-    [[22, 27], [38, 43], [45, 45], [60, 65]],
-    [[22, 27], [38, 43], [45, 45], [58, 66]],
-    [[22, 26], [39, 42], [58, 66]],
-    [[21, 25], [39, 41], [59, 65]],
-    [[21, 24], [64, 65], [71, 71]],
-    [[21, 23], [65, 65], [70, 70]],
-    [[21, 22]], [[21, 21]], [], [], [], [],
-    [[0, 71]], [[0, 71]], [[0, 71]]
-  ];
-  var LAND = new Uint8Array(72 * 36);
-  LANDROWS.forEach(function (row, j) { row.forEach(function (r) { for (var i = r[0]; i <= r[1]; i++) LAND[j * 72 + i] = 1; }); });
-  function landCell(i, j) { j = j < 0 ? 0 : j > 35 ? 35 : j; i = ((i % 72) + 72) % 72; return LAND[j * 72 + i]; }
-  function landAt(x, y, z) {   /* 0 sea .. 1 land, smoothed between cells; the globe turns by GT */
-    var cg = Math.cos(GT), sg = Math.sin(GT), gx = x * cg - z * sg, gz = x * sg + z * cg;
-    var r = len3(x, y, z) || 1;
-    var lat = Math.asin(max(-1, min(1, y / r))) * 180 / Math.PI, lon = Math.atan2(gz, gx) * 180 / Math.PI;
-    var fx = (lon + 180) / 5 - 0.5, fy = (90 - lat) / 5 - 0.5, i = Math.floor(fx), j = Math.floor(fy), u = fx - i, v = fy - j;
-    var a = landCell(i, j) + (landCell(i + 1, j) - landCell(i, j)) * u;
-    var b = landCell(i, j + 1) + (landCell(i + 1, j + 1) - landCell(i, j + 1)) * u;
-    var l = a + (b - a) * v;
-    return l < 0.35 ? 0 : l > 0.65 ? 1 : (l - 0.35) / 0.3;
-  }
-  var SHAPES = [
-    function (x, y, z) {   /* the logo: the sprout on its own, large, with depth */
-      return extrude(sprout2(x / 0.92, y / 0.92) * 0.92 - 0.155, z, 0.2) - 0.03;   /* 2.6 units tall, as tall as the globe */
-    },
-    function (x, y, z) {   /* the Earth: land raised a little above the sea, turning */
-      var r = len3(x, y, z);
-      return r - 1.27 - 0.035 * landAt(x, y, z);
-    }
-  ];
-  function sdf(x, y, z, A, B, m) {
-    var a = SHAPES[A](x, y, z);
-    return m > 0 ? a + (SHAPES[B](x, y, z) - a) * m : a;
-  }
+  /* ---- shaders ---- */
+  var VS = 'attribute vec3 aP;attribute vec3 aN;uniform mat3 uM;uniform float uD,uF,uA;varying vec3 vN;varying vec3 vP;' +
+    'void main(){vec3 w=uM*aP;vN=uM*aN;vP=w;float d=uD-w.z;gl_Position=vec4(w.x*uF/uA,w.y*uF,(d-uD)/3.0*d,d);}';
+  var FS = 'precision highp float;varying vec3 vN;varying vec3 vP;uniform float uD;uniform vec3 uBase;' +
+    /* the studio: a dark blue room, a wide soft box overhead, a key strip upper left, a cyan rim on the right, a faint blue floor */
+    'vec3 env(vec3 r,float g){' +
+    'vec3 c=mix(vec3(.002,.004,.016),vec3(.012,.022,.08),smoothstep(-.6,.8,r.y));' +
+    'c+=vec3(.55,.65,1.)*.75*smoothstep(.45,1.,r.z)*smoothstep(-.7,.5,r.y+r.x*.3);' +                       /* a broad front panel: the faces toward the viewer read saturated blue */
+    'c+=vec3(1.,1.04,1.12)*3.2*smoothstep(.76-g,.9+g,r.y)*smoothstep(-.9,.3,r.z);' +                 /* the soft box overhead */
+    'c+=vec3(.9,1.,1.25)*5.*smoothstep(.94-g,.985,dot(r,normalize(vec3(-.62,.42,.66))));' +          /* the key strip, upper left */
+    'c+=vec3(.25,.85,1.8)*2.2*smoothstep(.62-g,.95,r.x)*smoothstep(-.5,.35,r.z);' +                  /* the cyan rim, right */
+    'c+=vec3(.8,.95,1.4)*3.6*smoothstep(.09+g,0.,abs(r.y-.3))*smoothstep(.0,.6,r.z);' +              /* a thin bright band: the streak that runs along the bars */
+    'c+=vec3(.6,.8,1.5)*2.6*smoothstep(.07+g,0.,abs(r.x+r.y*.4+.45))*smoothstep(.1,.7,r.z);' +       /* a second, slanted band */
+    'c+=vec3(.03,.08,.45)*smoothstep(-.15,-.85,r.y);' +
+    'return c;}' +
+    'vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}' +
+    'void main(){vec3 n=normalize(vN);vec3 v=normalize(vec3(0.,0.,uD)-vP);if(dot(n,v)<0.)n=-n;' +
+    'vec3 r=reflect(-v,n);float nv=clamp(dot(n,v),0.,1.),fr=pow(1.-nv,5.);' +
+    'vec3 F=uBase+(1.-uBase)*fr;' +                                  /* metal: the reflection takes the base colour */
+    'vec3 e=env(r,.1);vec3 c=e*F+uBase*.035;' +
+    'c+=max(e-vec3(1.1),vec3(0.))*vec3(.32,.5,.62);' +                /* the hot cores of the lights burn through to cyan-white, as on real chrome */                                /* a little blue body so the shadows stay sapphire */
+    'c+=env(r,.02)*(.05+.95*fr);' +                                 /* the clear coat: sharp white-cyan highlights */
+    'c=aces(c*1.05);gl_FragColor=vec4(pow(c,vec3(1./2.2)),1.);}';
+  function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; }
+  var vs = sh(gl.VERTEX_SHADER, VS), fs = sh(gl.FRAGMENT_SHADER, FS);
+  if (!vs || !fs) return;
+  var prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+  gl.useProgram(prog);
+  function buf(data, target, type) { var b = gl.createBuffer(); gl.bindBuffer(target, b); gl.bufferData(target, new type(data), gl.STATIC_DRAW); return b; }
+  var big = pos.length / 3 > 65535, ext = big ? gl.getExtension('OES_element_index_uint') : null;
+  if (big && !ext) return;
+  buf(pos, gl.ARRAY_BUFFER, Float32Array);
+  var aP = gl.getAttribLocation(prog, 'aP'); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0);
+  buf(nrm, gl.ARRAY_BUFFER, Float32Array);
+  var aN = gl.getAttribLocation(prog, 'aN'); gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 0, 0);
+  buf(idx, gl.ELEMENT_ARRAY_BUFFER, big ? Uint32Array : Uint16Array);
+  var uM = gl.getUniformLocation(prog, 'uM'), uD = gl.getUniformLocation(prog, 'uD'), uF = gl.getUniformLocation(prog, 'uF'), uA = gl.getUniformLocation(prog, 'uA');
+  /* #0033DD in linear light */
+  gl.uniform3f(gl.getUniformLocation(prog, 'uBase'), 0.0, Math.pow(0x33 / 255, 2.2), Math.pow(0xdd / 255, 2.2));
+  var DIST = 6.6;
+  gl.uniform1f(uD, DIST); gl.uniform1f(uF, 1 / Math.tan(15 * Math.PI / 180));
+  gl.enable(gl.DEPTH_TEST);
+  gl.clearColor(0, 0, 0, 0);
 
-  var cw = 8, ch = 10, cols = 0, rows = 0, dpr = 1, W = 0, H = 0, ink = '#eef1f0', acc = '#4fcb9d';
-  function size() {
+  /* ---- orientation ---- */
+  function mul(a, b) {
+    return [a[0] * b[0] + a[1] * b[3] + a[2] * b[6], a[0] * b[1] + a[1] * b[4] + a[2] * b[7], a[0] * b[2] + a[1] * b[5] + a[2] * b[8],
+            a[3] * b[0] + a[4] * b[3] + a[5] * b[6], a[3] * b[1] + a[4] * b[4] + a[5] * b[7], a[3] * b[2] + a[4] * b[5] + a[5] * b[8],
+            a[6] * b[0] + a[7] * b[3] + a[8] * b[6], a[6] * b[1] + a[7] * b[4] + a[8] * b[7], a[6] * b[2] + a[7] * b[5] + a[8] * b[8]];
+  }
+  function axisAngle(x, y, z, t) {
+    var l = Math.sqrt(x * x + y * y + z * z) || 1; x /= l; y /= l; z /= l;
+    var c = Math.cos(t), s = Math.sin(t), C = 1 - c;
+    return [c + x * x * C, x * y * C - z * s, x * z * C + y * s, y * x * C + z * s, c + y * y * C, y * z * C - x * s, z * x * C - y * s, z * y * C + x * s, c + z * z * C];
+  }
+  /* start in the reference view: looking down the (1,1,1) diagonal */
+  var M0 = mul(axisAngle(1, 0, 0, 0.6155), axisAngle(0, 1, 0, -Math.PI / 4));
+  var axT = [1, 0, 0], flip = 0, nextFlip = 9;
+  var U = [1, 0, 0, 0, 1, 0, 0, 0, 1], spin = [0, 0, 0], drag = null, PX = 0.009;
+
+  var W = 0, H = 0, last = 0;
+  function size_() {
     var r = box.getBoundingClientRect();
     if (!r.width) return false;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = r.width; H = r.height;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    cw = W < 400 ? 5.5 : 6; ch = cw * 1.3;
-    cols = Math.floor(W / cw); rows = Math.floor(H / ch);
-    var cs = getComputedStyle(box);
-    ink = cs.getPropertyValue('--ink').trim() || ink;
-    acc = cs.getPropertyValue('--sc-node').trim() || acc;
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform1f(uA, W / H);
     return true;
   }
-  var LX = -0.5, LY = 0.55, LZ = -0.67;   /* key light from the upper left, from the viewer's side */
-  var WORD = 'grove', wl = WORD.length;
-
   function draw(t) {
-    if (!cols && !size()) return;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    /* one turn for both forms: the object spins the way the globe turns, and the morph is tied to the
-       angle. Over two turns: the logo shows its face, turns edge-on and swells into the globe; the globe
-       spins a turn, then folds back into the logo so it arrives face-on. */
-    var SPIN = 2 * Math.PI / 12, th = t * SPIN, ay = -th, ax = 0.18 + Math.sin(t * 0.3) * 0.1;
-    var p = ((th / (4 * Math.PI)) % 1 + 1) % 1, A = 0, B = 1, m;
-    /* long, eased morphs: logo to globe over p 0.22-0.5, globe back to logo over p 0.72-1 */
-    if (p < 0.22) m = 0; else if (p < 0.5) m = (p - 0.22) / 0.28; else if (p < 0.72) m = 1; else m = 1 - (p - 0.72) / 0.28;
-    m = m * m * m * (m * (m * 6 - 15) + 10);   /* smootherstep: no jolt at either end */
-    var wEarth = m;                            /* how much of the surface already wears the Earth's colours */
-    if (m >= 1) { A = 1; B = 0; m = 0; }
-    GT = 0;
-    var cy = Math.cos(ay), sy = Math.sin(ay), cx = Math.cos(ax), sx = Math.sin(ax);
-    var k = 3.15 / Math.min(W, H);
-    var ly1 = LY * cx - LZ * sx, lz1 = LY * sx + LZ * cx;
-    var lx = LX * cy + lz1 * sy, ly = ly1, lz = -LX * sy + lz1 * cy;
-    var R = 1.6;
-    var G = [[], [], [], [], []];
-    for (var j = 0; j < rows; j++) {
-      for (var i = 0; i < cols; i++) {
-        var u = ((i + 0.5) * cw - W / 2) * k, v = (H / 2 - (j + 0.5) * ch) * k, r2 = u * u + v * v;
-        if (r2 > R * R) continue;
-        var z = -sqrt(R * R - r2), zEnd = -z, hit = false, d, px = 0, py = 0, pz = 0;
-        for (var s = 0; s < 36; s++) {
-          var y1 = v * cx - z * sx, z1 = v * sx + z * cx;
-          px = u * cy + z1 * sy; py = y1; pz = -u * sy + z1 * cy;
-          d = sdf(px, py, pz, A, B, m);
-          if (d < 0.006) { hit = true; break; }
-          z += d * 0.9; if (z > zEnd) break;
-        }
-        if (!hit) continue;
-        var e = 0.012;
-        var nx = sdf(px + e, py, pz, A, B, m) - sdf(px - e, py, pz, A, B, m);
-        var ny = sdf(px, py + e, pz, A, B, m) - sdf(px, py - e, pz, A, B, m);
-        var nz = sdf(px, py, pz + e, A, B, m) - sdf(px, py, pz - e, A, B, m);
-        var nl = len3(nx, ny, nz) || 1;
-        var b = 0.12 + 0.88 * Math.max(0, (nx * lx + ny * ly + nz * lz) / nl);
-        var grp = b < 0.18 ? 0 : b < 0.3 ? 1 : b < 0.45 ? 2 : b < 0.66 ? 3 : 4;
-        /* the colours dissolve cell by cell from the logo's to the Earth's as the shape morphs */
-        var cell = Math.sin(i * 12.9898 + j * 78.233) * 43758.5453; cell -= Math.floor(cell);
-        if (cell < wEarth) {   /* the Earth: land in large dots, the sea in small green dots */
-          if (landAt(px, py, pz) < 0.5) grp = b < 0.25 ? 0 : 1;
-          else if (grp < 2) grp = 2;
-        } else grp = b < 0.18 ? 1 : abs(pz) > 0.19 ? 4 : 3;   /* the sprout's faces in the ink colour, its sides in green */
-        G[grp].push(i * cw + cw / 2, j * ch + ch / 2, (i + j * 3) % wl);
-      }
+    if (!W && !size_()) return;
+    var dt = Math.min(0.05, Math.max(0, t - last)); last = t;
+    var M = M0;
+    if (!still) {
+      if (t > nextFlip) { var fa = Math.random() * Math.PI * 2; axT = [Math.cos(fa), Math.sin(fa), 0]; flip = t; nextFlip = t + 10 + Math.random() * 4; }
+      var fp = flip ? Math.min(1, (t - flip) / 2.2) : 1, fe = fp < 1 ? fp * fp * (3 - 2 * fp) : 0;
+      M = mul(axisAngle(axT[0], axT[1], axT[2], fe * Math.PI * 2),
+            mul(axisAngle(1, 0, 0, 0.16 * Math.sin(t * 0.43)), mul(axisAngle(0, 1, 0, 0.2 * Math.cos(t * 0.31)), mul(axisAngle(0, 0, 1, -t * 0.2), M0))));
     }
-    /* round dots: small ones for the dark side, large ones where the surface catches the light */
-    var dmax = cw * 0.36;
-    var LOOK = [[ink, 0.3, 0.12], [acc, 0.55, 0.14], [acc, 0.8, 0.26], [acc, 1, 0.32], [ink, 1, 0.36]];   /* colour, strength, radius per cell */
-    for (var q = 0; q < 5; q++) {
-      var L = G[q]; if (!L.length) continue;
-      ctx.fillStyle = LOOK[q][0]; ctx.globalAlpha = LOOK[q][1];
-      var rad = Math.min(dmax, cw * LOOK[q][2]);
-      ctx.beginPath();
-      for (var n = 0; n < L.length; n += 3) { ctx.moveTo(L[n] + rad, L[n + 1]); ctx.arc(L[n], L[n + 1], rad, 0, Math.PI * 2); }
-      ctx.fill();
+    if (!drag) {
+      var sp = len(spin);
+      if (sp > 0.02) { U = mul(axisAngle(spin[0], spin[1], spin[2], sp * dt), U); spin = mulv(spin, Math.exp(-dt * 1.3)); }
+      else spin = [0, 0, 0];
     }
-    ctx.globalAlpha = 1;
+    M = mul(U, M);
+    /* GLSL mat3 is column-major: pass the transpose */
+    gl.uniformMatrix3fv(uM, false, new Float32Array([M[0], M[3], M[6], M[1], M[4], M[7], M[2], M[5], M[8]]));
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.drawElements(gl.TRIANGLES, idx.length, big ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT, 0);
   }
 
-  var raf = 0, t0 = 0, last = 0, visible = true;
+  var raf = 0, t0 = 0, visible = true, shown = false;
   function loop(ms) {
     raf = 0;
     if (!visible || document.hidden) return;
     if (!t0) t0 = ms;
-    if (ms - last > 45) { draw(still ? 1.2 : (ms - t0) / 1000); last = ms; }
-    if (!still) raf = requestAnimationFrame(loop);
+    draw((ms - t0) / 1000);
+    if (!shown) { shown = true; box.classList.add('is-3d', 'is-on'); }
+    if (!still || drag || len(spin)) raf = requestAnimationFrame(loop);
   }
   function kick() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop); }
-  function redo() { cols = 0; last = 0; kick(); }
-  box.classList.add('is-on');
+  function redo() { W = 0; kick(); }
+
+  function now() { return (window.performance ? performance.now() : Date.now()) / 1000; }
+  box.addEventListener('pointerdown', function (e) {
+    if (e.button > 0) return;
+    drag = { x: e.clientX, y: e.clientY, t: now() };
+    spin = [0, 0, 0];
+    box.classList.add('is-drag');
+    if (box.setPointerCapture) try { box.setPointerCapture(e.pointerId); } catch (err) {}
+    kick();
+  });
+  box.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y, tt = now(), dd = Math.max(0.008, tt - drag.t);
+    drag.x = e.clientX; drag.y = e.clientY; drag.t = tt;
+    var a = Math.sqrt(dx * dx + dy * dy) * PX;
+    if (!a) return;
+    U = mul(axisAngle(dy, dx, 0, a), U);   /* pulling right turns the front right, pulling down tips it down */
+    spin = add(mulv(spin, 0.5), mulv([dy * PX / dd * 1.4, dx * PX / dd * 1.4, 0], 0.5));
+    kick();
+  });
+  function release() {
+    if (!drag) return;
+    if (now() - drag.t > 0.08) spin = [0, 0, 0];   /* held still before letting go: no throw */
+    var sp = len(spin); if (sp > 14) spin = mulv(spin, 14 / sp);
+    if (still) spin = [0, 0, 0];
+    drag = null;
+    box.classList.remove('is-drag');
+    kick();
+  }
+  box.addEventListener('pointerup', release);
+  box.addEventListener('pointercancel', release);
+  box.addEventListener('lostpointercapture', release);
+  canvas.addEventListener('webglcontextlost', function (e) { e.preventDefault(); box.classList.remove('is-3d'); });
+
+  box.insertBefore(canvas, box.firstChild);
+  box.setAttribute('data-gl', '');   /* the picture below stands down */
   window.addEventListener('resize', redo);
   document.addEventListener('visibilitychange', kick);
   if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; kick(); }).observe(box);
-  new MutationObserver(redo).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-  if (window.matchMedia) { var mq = window.matchMedia('(prefers-color-scheme: dark)'); (mq.addEventListener ? mq.addEventListener('change', redo) : mq.addListener(redo)); }
   kick();
+})();
+
+/* "holo" style: the fallback for the object above when WebGL is missing: a rendered cube of six glossy triangular frames in cobalt chrome
+   (the owner's image, holo-cube.jpg, cut out of its white ground; holo-cube-mask.png carries the transparency,
+   so one picture sits on both the black and the light page).
+   It floats and sways gently in 3D. Drag it with the mouse or a finger: pulling round the centre spins it
+   that way, pulling across tips it toward the pull; let go mid-pull and it keeps spinning with the speed
+   of the throw, slows down by itself, and the tilt eases back.
+   Stops off-screen and in hidden tabs; reduced motion keeps it still (dragging still turns it, without the throw). */
+(function () {
+  'use strict';
+  var box = document.querySelector('.holo');
+  var obj = box && box.querySelector('.holo-obj'), img = obj && obj.querySelector('img');
+  if (!img || !window.requestAnimationFrame || box.hasAttribute('data-gl')) return;
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var rz = 0, vz = 0, gx = 0, gy = 0, drag = null, last = 0, t0 = 0;
+  function now() { return (window.performance ? performance.now() : Date.now()) / 1000; }
+  function clamp(v, a) { return Math.max(-a, Math.min(a, v)); }
+  function place(t) {
+    var dt = Math.min(0.05, Math.max(0, t - last)); last = t;
+    if (!drag) {
+      if (Math.abs(vz) > 2) { rz += vz * dt; vz *= Math.exp(-dt * 1.3); } else vz = 0;
+      var k = Math.exp(-dt * 3); gx *= k; gy *= k;   /* the tilt eases back */
+    }
+    var ax = 0, ay = 0, az = 0, fy = 0;
+    if (!still) { ax = 7 * Math.sin(t * 0.5); ay = 10 * Math.sin(t * 0.37 + 1); az = 4 * Math.sin(t * 0.23); fy = 8 * Math.sin(t * 0.8); }
+    obj.style.transform = 'perspective(1100px) translateY(' + fy.toFixed(2) + 'px) rotateX(' + (ax + gx).toFixed(2) + 'deg) rotateY(' + (ay + gy).toFixed(2) + 'deg) rotateZ(' + (az + rz).toFixed(2) + 'deg)';
+  }
+
+  var raf = 0, visible = true;
+  function busy() { return !still || drag || vz || Math.abs(gx) > 0.05 || Math.abs(gy) > 0.05; }
+  function loop(ms) {
+    raf = 0;
+    if (!visible || document.hidden) return;
+    if (!t0) { t0 = ms; last = 0; }
+    place((ms - t0) / 1000);
+    if (busy()) raf = requestAnimationFrame(loop);
+  }
+  function kick() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop); }
+
+  box.addEventListener('pointerdown', function (e) {
+    if (e.button > 0) return;
+    drag = { x: e.clientX, y: e.clientY, t: now() };
+    vz = 0;
+    box.classList.add('is-drag');
+    if (box.setPointerCapture) try { box.setPointerCapture(e.pointerId); } catch (err) {}
+    kick();
+  });
+  box.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var r = box.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y, tt = now(), dd = Math.max(0.008, tt - drag.t);
+    /* the part of the pull that goes round the centre turns it; near the centre it is damped so it cannot jump */
+    var rx = drag.x - cx, ry = drag.y - cy, rr = Math.max(rx * rx + ry * ry, 90 * 90);
+    var da = (rx * dy - ry * dx) / rr * 180 / Math.PI;
+    rz += da;
+    gy = clamp(gy + dx * 0.22, 32); gx = clamp(gx - dy * 0.22, 32);
+    vz = vz * 0.5 + (da / dd * 1.4) * 0.5;   /* a throw carries a little further than the hand */
+    drag.x = e.clientX; drag.y = e.clientY; drag.t = tt;
+    kick();
+  });
+  function release() {
+    if (!drag) return;
+    if (now() - drag.t > 0.08) vz = 0;   /* held still before letting go: no throw */
+    vz = clamp(vz, 720);
+    if (still) vz = 0;
+    drag = null;
+    box.classList.remove('is-drag');
+    kick();
+  }
+  box.addEventListener('pointerup', release);
+  box.addEventListener('pointercancel', release);
+  box.addEventListener('lostpointercapture', release);
+
+  function show() { box.classList.add('is-on'); kick(); }
+  if (img.complete && img.naturalWidth) show(); else { img.addEventListener('load', show); img.addEventListener('error', show); }
+  document.addEventListener('visibilitychange', kick);
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; kick(); }).observe(box);
 })();
 
 /* "holo" style: the first screen's backdrop, a sparse field of round dots.

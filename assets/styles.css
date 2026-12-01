@@ -1614,7 +1614,7 @@ main::before{content:none}
 html .result{
   --panel-ink:#04140d;--panel-muted:#0d3a28;--panel-line:rgba(4,20,13,.2);--panel-warn:#5a3a00;
   --ink:#04140d;--muted:#0d3a28;--line:rgba(4,20,13,.2);
-  background:#3fd396;color:#04140d;border:0
+  background:var(--res-bg,#3fd396);color:#04140d;border:0
 }
 html .result .res-big{color:#04140d}
 html .result .res-label,html .result .res-total,html .result .res-note,html .result dt{color:#0d3a28}
@@ -1624,7 +1624,7 @@ html .result .btn-primary,html .result .btn-primary:hover,html .result .btn-prim
 html .result .btn-primary:hover{background:#163126}
 html .result :focus-visible{outline-color:#04140d}
 
-/* The calculator result takes the logo's green: #4fcb9d with dark ink in the dark theme, #1f6350 with white ink in the light one. */
+/* The calculator result takes the logo's green: var(--brand,#4fcb9d) with dark ink in the dark theme, #1f6350 with white ink in the light one. */
 :root{--res-bg:var(--logo-bg);--res-ink:#ffffff;--res-muted:rgba(255,255,255,.78);--res-line:rgba(255,255,255,.22);--res-btn:#ffffff;--res-btn-ink:#0d1110;--res-btn-hover:#e6ece9}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--res-ink:#04140d;--res-muted:#123d2e;--res-line:rgba(4,20,13,.2);--res-btn:#04140d;--res-btn-ink:#ffffff;--res-btn-hover:#163126}}
 :root[data-theme="dark"]{--res-ink:#04140d;--res-muted:#123d2e;--res-line:rgba(4,20,13,.2);--res-btn:#04140d;--res-btn-ink:#ffffff;--res-btn-hover:#163126}
@@ -1636,22 +1636,22 @@ html .result .btn-primary,html .result .btn-primary:focus-visible{background:var
 html .result .btn-primary:hover{background:var(--res-btn-hover)}
 html .result :focus-visible{outline-color:var(--res-ink)}
 
-/* One logo green in both themes (#4fcb9d), and the calculator result in the same green with dark ink everywhere. */
-:root,:root[data-theme="light"],:root[data-theme="dark"]{--logo-bg:#4fcb9d;--res-bg:#4fcb9d;--res-ink:#04140d;--res-muted:#123d2e;--res-line:rgba(4,20,13,.2);--res-btn:#04140d;--res-btn-ink:#ffffff;--res-btn-hover:#163126}
+/* One logo green in both themes (var(--brand,#4fcb9d)), and the calculator result in the same green with dark ink everywhere. */
+:root,:root[data-theme="light"],:root[data-theme="dark"]{--logo-bg:var(--brand,#4fcb9d);--res-bg:var(--brand,#4fcb9d);--res-ink:#04140d;--res-muted:#123d2e;--res-line:rgba(4,20,13,.2);--res-btn:#04140d;--res-btn-ink:#ffffff;--res-btn-hover:#163126}
 /* Smaller pictures, smaller frames around them. */
 .step-art{height:160px}
 .trust-art{height:130px}
 @media (min-width:1080px){.trust-art{height:140px}}
 
-/* One green everywhere: the logo's #4fcb9d, in both themes (coin discs keep their own colours). */
+/* One green everywhere: the logo's var(--brand,#4fcb9d), in both themes (coin discs keep their own colours). */
 :root,:root[data-theme="light"],:root[data-theme="dark"]{
-  --accent:#4fcb9d;--accent-hi:#66d6ab;--accent-hover:#3fb88b;--on-accent:#04140d;--accent-soft:rgba(79,203,157,.14);
-  --accent-text:#4fcb9d;--brass:#4fcb9d;--brass-text:#4fcb9d;
-  --sc-node:#4fcb9d;--sc-ic:#4fcb9d;--sc-trace:rgba(79,203,157,.4);--sc-pulse:79,203,157;
-  --glow:79,203,157;--glow-2:79,203,157;--haze:rgba(79,203,157,.12);--plate-glow:rgba(79,203,157,.2);
-  --panel-accent:#4fcb9d;--panel-accent-hover:#66d6ab;--panel-on-accent:#04140d;--art-2:#4fcb9d;--sig:#4fcb9d
+  --accent:var(--brand,#4fcb9d);--accent-hi:#66d6ab;--accent-hover:#3fb88b;--on-accent:#04140d;--accent-soft:rgba(var(--brand-rgb,79,203,157),.14);
+  --accent-text:var(--brand,#4fcb9d);--brass:var(--brand,#4fcb9d);--brass-text:var(--brand,#4fcb9d);
+  --sc-node:var(--brand,#4fcb9d);--sc-ic:var(--brand,#4fcb9d);--sc-trace:rgba(var(--brand-rgb,79,203,157),.4);--sc-pulse:var(--brand-rgb,79,203,157);
+  --glow:var(--brand-rgb,79,203,157);--glow-2:var(--brand-rgb,79,203,157);--haze:rgba(var(--brand-rgb,79,203,157),.12);--plate-glow:rgba(var(--brand-rgb,79,203,157),.2);
+  --panel-accent:var(--brand,#4fcb9d);--panel-accent-hover:#66d6ab;--panel-on-accent:#04140d;--art-2:var(--brand,#4fcb9d);--sig:var(--brand,#4fcb9d)
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#4fcb9d;--accent-text:#4fcb9d;--sc-node:#4fcb9d;--sc-ic:#4fcb9d;--glow:79,203,157;--panel-accent:#4fcb9d}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:var(--brand,#4fcb9d);--accent-text:var(--brand,#4fcb9d);--sc-node:var(--brand,#4fcb9d);--sc-ic:var(--brand,#4fcb9d);--glow:var(--brand-rgb,79,203,157);--panel-accent:var(--brand,#4fcb9d)}}
 
 /* The closing block line: neutral grey, not a second green. */
 .final p{color:var(--muted)}
@@ -1660,7 +1660,7 @@ html .result :focus-visible{outline-color:var(--res-ink)}
 html .final{background:transparent;padding:0 0 var(--gap-block,88px)}
 html .final .wrap.final-in{
   width:auto;max-width:min(1040px,calc(100% - 32px));margin-inline:auto;
-  padding:32px 28px;border-radius:var(--r-l,12px);background:var(--res-bg,#4fcb9d);color:#04140d
+  padding:32px 28px;border-radius:var(--r-l,12px);background:var(--res-bg,var(--brand,#4fcb9d));color:#04140d
 }
 html .final h2{color:#04140d}
 html .final p{color:#123d2e;margin-top:8px}
@@ -1674,20 +1674,20 @@ html .final :focus-visible{outline-color:#04140d}
 html .result,html .result *,html .final .final-in,html .final .final-in *{font-weight:500}
 
 /* The logo in the same green as the panels in every theme (the base theme rules were more specific). */
-:root,:root:not([data-theme="light"]),:root[data-theme="light"],:root[data-theme="dark"]{--logo-bg:#4fcb9d}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--logo-bg:#4fcb9d}}
+:root,:root:not([data-theme="light"]),:root[data-theme="light"],:root[data-theme="dark"]{--logo-bg:var(--brand,#4fcb9d)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--logo-bg:var(--brand,#4fcb9d)}}
 
 /* Hover: every button lights up in the brand green. */
-.btn-primary:hover,.btn-primary:focus-visible{background:#4fcb9d;color:#04140d}
-.btn-ghost:hover,.btn-ghost:focus-visible,.icon-btn:hover,.icon-btn:focus-visible,.partner .btn:hover{border-color:#4fcb9d;color:#4fcb9d;background:rgba(79,203,157,.1)}
-.nav-menu a:hover,.nav-menu a:focus-visible{border-color:#4fcb9d;color:#4fcb9d;background:rgba(79,203,157,.08)}
-.lang a:hover,.lang a:focus-visible{color:#4fcb9d;background:rgba(79,203,157,.1)}
+.btn-primary:hover,.btn-primary:focus-visible{background:var(--brand,#4fcb9d);color:#04140d}
+.btn-ghost:hover,.btn-ghost:focus-visible,.icon-btn:hover,.icon-btn:focus-visible,.partner .btn:hover{border-color:var(--brand,#4fcb9d);color:var(--brand,#4fcb9d);background:rgba(var(--brand-rgb,79,203,157),.1)}
+.nav-menu a:hover,.nav-menu a:focus-visible{border-color:var(--brand,#4fcb9d);color:var(--brand,#4fcb9d);background:rgba(var(--brand-rgb,79,203,157),.08)}
+.lang a:hover,.lang a:focus-visible{color:var(--brand,#4fcb9d);background:rgba(var(--brand-rgb,79,203,157),.1)}
 .lang a[aria-current]:hover{background:var(--lang-on-bg);color:var(--lang-on-ink)}
-.nav-login:hover,.nav-login:focus-visible{color:#4fcb9d}
-.seg label:hover span{border-color:#4fcb9d}
+.nav-login:hover,.nav-login:focus-visible{color:var(--brand,#4fcb9d)}
+.seg label:hover span{border-color:var(--brand,#4fcb9d)}
 .btn{transition:background-color .2s,border-color .2s,color .2s}
 /* on the green panels the dark buttons answer with a lighter green ring instead */
-html .result .btn-primary:hover,html .final .btn-primary:hover{background:#04140d;color:#4fcb9d;box-shadow:0 0 0 2px #04140d}
+html .result .btn-primary:hover,html .final .btn-primary:hover{background:#04140d;color:var(--brand,#4fcb9d);box-shadow:0 0 0 2px #04140d}
 
 /* Partner block: copy and action only, no logo tile or "official partner" caption. */
 .partner-id{display:none}
@@ -1734,7 +1734,7 @@ html .plans{display:grid;gap:20px;background:none;border:0;border-radius:0;overf
 @media (min-width:900px){html .plans{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:stretch}}
 html .plan{position:relative;display:flex;flex-direction:column;gap:0;padding:28px 24px;border:1px solid var(--line);border-radius:20px;background:var(--card)}
 @media (min-width:768px){html .plan{padding:36px 36px 32px}}
-html .plan-main{order:-1;border-color:color-mix(in srgb,#4fcb9d 55%,transparent);background:linear-gradient(180deg,color-mix(in srgb,#4fcb9d 12%,var(--card)) 0%,var(--card) 60%)}
+html .plan-main{order:-1;border-color:color-mix(in srgb,var(--brand,#4fcb9d) 55%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--brand,#4fcb9d) 12%,var(--card)) 0%,var(--card) 60%)}
 html .plan:hover{background-color:var(--card)}
 html .plan h3{margin:0;font-size:24px;font-weight:500;letter-spacing:-.02em}
 html .plan-sub{margin:6px 0 0;color:var(--muted);font-size:16px}
@@ -1742,7 +1742,7 @@ html .plan-sub{margin:6px 0 0;color:var(--muted);font-size:16px}
 html .plan .rows{margin:28px 0 0;border:0}
 html .plan .rows > div:first-child{display:flex;flex-direction:column-reverse;align-items:flex-start;gap:6px;padding:0 0 24px;margin-bottom:8px;border-bottom:1px solid var(--line)}
 html .plan .rows > div:first-child dd{margin:0;font-size:clamp(36px,3.2vw,52px);line-height:1;font-weight:400;letter-spacing:-.03em;color:var(--ink)}
-html .plan-main .rows > div:first-child dd{color:#4fcb9d}
+html .plan-main .rows > div:first-child dd{color:var(--brand,#4fcb9d)}
 html .plan .rows > div:first-child dd.tbc{color:var(--muted)}
 html .plan .rows > div:first-child dt{font-size:14px;color:var(--muted)}
 /* the rest: a quiet list */
@@ -1789,7 +1789,7 @@ html .hero .rate-list li{display:flex;box-shadow:-1px 0 0 var(--line),0 -1px 0 v
 html .hero .rate-list li::before,html .hero .rates-note::before{display:none}
 html .hero .rate-row{flex:1;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"coin name" "rate rate";align-content:start;gap:16px 12px;padding:16px;border-radius:0}
 html .hero a.rate-row:hover,html .hero a.rate-row:focus-visible{box-shadow:none;background:var(--hover-fill)}
-html .hero a.rate-row:focus-visible{outline:2px solid #4fcb9d;outline-offset:-2px}
+html .hero a.rate-row:focus-visible{outline:2px solid var(--brand,#4fcb9d);outline-offset:-2px}
 html .hero .rate-row .coin{grid-area:coin}
 html .hero .rate-name{grid-area:name}
 html .hero .rate{grid-area:rate;justify-items:start;text-align:left}
@@ -1876,9 +1876,9 @@ html .hero .rate-row .coin svg{width:24px;height:24px}
 
 /* rate cells light up in the brand green on hover and focus, like the buttons */
 html .hero a.rate-row{transition:background-color .2s,box-shadow .2s}
-html .hero a.rate-row:hover,html .hero a.rate-row:focus-visible{background:rgba(79,203,157,.1);box-shadow:inset 0 0 0 1px #4fcb9d}
+html .hero a.rate-row:hover,html .hero a.rate-row:focus-visible{background:rgba(var(--brand-rgb,79,203,157),.1);box-shadow:inset 0 0 0 1px var(--brand,#4fcb9d)}
 html .hero a.rate-row:hover .rate b,html .hero a.rate-row:focus-visible .rate b,
-html .hero a.rate-row:hover .rate-name b,html .hero a.rate-row:focus-visible .rate-name b{color:#4fcb9d}
+html .hero a.rate-row:hover .rate-name b,html .hero a.rate-row:focus-visible .rate-name b{color:var(--brand,#4fcb9d)}
 
 /* larger coin marks in the strip */
 html .hero .rate-row .coin{width:44px;height:44px}
@@ -1886,8 +1886,8 @@ html .hero .rate-row .coin svg{width:30px;height:30px}
 
 /* a light gradient behind the first screen: a soft green glow behind the object fading into the ground */
 html .hero{background:
-  radial-gradient(55% 65% at 76% 38%,rgba(79,203,157,.14),transparent 72%),
-  radial-gradient(40% 50% at 10% 0%,rgba(79,203,157,.05),transparent 70%),
+  radial-gradient(55% 65% at 76% 38%,rgba(var(--brand-rgb,79,203,157),.14),transparent 72%),
+  radial-gradient(40% 50% at 10% 0%,rgba(var(--brand-rgb,79,203,157),.05),transparent 70%),
   var(--paper)}
 
 /* only the row of coins is a card; the title and the note sit outside it, without a frame */
@@ -1980,11 +1980,11 @@ html .trust{gap:16px;background:none;border:0;border-radius:0;overflow:visible;p
 html .trust-card{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:24px;background:var(--card);transition:border-color .3s}
 /* the glow inside the card, centred on the cursor */
 html .trust-card::before{content:"";display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
-  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(79,203,157,.16),rgba(79,203,157,.05) 40%,transparent 70%);
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(var(--brand-rgb,79,203,157),.16),rgba(var(--brand-rgb,79,203,157),.05) 40%,transparent 70%);
   opacity:0;transition:opacity .35s ease}
 /* the rim lit near the cursor, so the light runs over the edges of the neighbouring cards too */
 html .trust-card::after{content:"";display:block;position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;padding:1px;
-  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(79,203,157,.9),transparent 70%);
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(var(--brand-rgb,79,203,157),.9),transparent 70%);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
   opacity:0;transition:opacity .35s ease}
 html .trust.is-lit .trust-card::after{opacity:1}
@@ -1996,17 +1996,17 @@ html .trust-ic3d{animation:holo-float 4.5s ease-in-out infinite;transition:filte
 html .trust-card:nth-child(2) .trust-ic3d{animation-delay:-1.1s}
 html .trust-card:nth-child(3) .trust-ic3d{animation-delay:-2.2s}
 html .trust-card:nth-child(4) .trust-ic3d{animation-delay:-3.3s}
-html .trust-card:hover .trust-ic3d{animation-duration:1.6s;filter:drop-shadow(0 10px 18px rgba(79,203,157,.35))}
+html .trust-card:hover .trust-ic3d{animation-duration:1.6s;filter:drop-shadow(0 10px 18px rgba(var(--brand-rgb,79,203,157),.35))}
 @media (prefers-reduced-motion:reduce){html .trust-ic3d{animation:none}html .trust-card::before,html .trust-card::after{transition:none}}
 
 /* ---------- Income sources: the same separate cards and cursor glow; the coin badges keep their colours ---------- */
 html .sources-grid{gap:16px;background:none;border:0;border-radius:0;overflow:visible;padding:0;box-shadow:none}
 html .src-tile{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:24px;background:var(--card)}
 html .src-tile::before{content:"";display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
-  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(79,203,157,.16),rgba(79,203,157,.05) 40%,transparent 70%);
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(var(--brand-rgb,79,203,157),.16),rgba(var(--brand-rgb,79,203,157),.05) 40%,transparent 70%);
   opacity:0;transition:opacity .35s ease}
 html .src-tile::after{content:"";display:block;position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;padding:1px;
-  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(79,203,157,.9),transparent 70%);
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(var(--brand-rgb,79,203,157),.9),transparent 70%);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
   opacity:0;transition:opacity .35s ease}
 html .sources-grid.is-lit .src-tile::after{opacity:1}
@@ -2067,10 +2067,10 @@ html .hero .rate-list li .rate-row,
 html .hero .rate-list li:first-child .rate-row,html .hero .rate-list li:last-child .rate-row,
 html .hero .rate-list li:not(:first-child):not(:last-child) .rate-row{border-radius:23px}
 html .hero .rate-list li::before{content:"";display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
-  background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(79,203,157,.16),rgba(79,203,157,.05) 40%,transparent 70%);
+  background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(var(--brand-rgb,79,203,157),.16),rgba(var(--brand-rgb,79,203,157),.05) 40%,transparent 70%);
   opacity:0;transition:opacity .35s ease}
 html .hero .rate-list li::after{content:"";display:block;position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;padding:1px;
-  background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(79,203,157,.9),transparent 70%);
+  background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(var(--brand-rgb,79,203,157),.9),transparent 70%);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
   opacity:0;transition:opacity .35s ease}
 html .hero .rate-list.is-lit li::after{opacity:1}
@@ -2086,10 +2086,10 @@ html .steps::before,html .steps::after{display:none}
 html .step{position:relative;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:24px;background:var(--card);box-shadow:none}
 html .step + .step{border-left:1px solid var(--line)}
 html .step::before{content:"";display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
-  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(79,203,157,.16),rgba(79,203,157,.05) 40%,transparent 70%);
+  background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(var(--brand-rgb,79,203,157),.16),rgba(var(--brand-rgb,79,203,157),.05) 40%,transparent 70%);
   opacity:0;transition:opacity .35s ease}
 html .step::after{content:"";display:block;position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;padding:1px;
-  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(79,203,157,.9),transparent 70%);
+  background:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),rgba(var(--brand-rgb,79,203,157),.9),transparent 70%);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
   opacity:0;transition:opacity .35s ease}
 html .steps.is-lit .step::after{opacity:1}
@@ -2098,23 +2098,23 @@ html .step-ico{animation:holo-float 4.5s ease-in-out infinite;transition:filter 
 html .step:nth-child(2) .step-ico{animation-delay:-1.1s}
 html .step:nth-child(3) .step-ico{animation-delay:-2.2s}
 html .step:nth-child(4) .step-ico{animation-delay:-3.3s}
-html .step:hover .step-ico{animation-duration:1.6s;filter:drop-shadow(0 10px 18px rgba(79,203,157,.35))}
+html .step:hover .step-ico{animation-duration:1.6s;filter:drop-shadow(0 10px 18px rgba(var(--brand-rgb,79,203,157),.35))}
 @media (prefers-reduced-motion:reduce){html .step-ico{animation:none}html .step::before,html .step::after{transition:none}}
 
 /* ---------- Calculator: a green light runs clockwise round the frame, slowly, to draw the eye ---------- */
 @property --calc-a{syntax:"<angle>";inherits:false;initial-value:0deg}
 html .calc{position:relative;isolation:isolate}
 html .calc::after{content:"";display:block;position:absolute;inset:0;z-index:2;pointer-events:none;border-radius:inherit;padding:1.5px;
-  background:conic-gradient(from var(--calc-a),transparent 0deg,transparent 250deg,rgba(79,203,157,.35) 290deg,#4fcb9d 340deg,#c8f5df 356deg,transparent 360deg);
+  background:conic-gradient(from var(--calc-a),transparent 0deg,transparent 250deg,rgba(var(--brand-rgb,79,203,157),.35) 290deg,var(--brand,#4fcb9d) 340deg,#c8f5df 356deg,transparent 360deg);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
   animation:calc-run 6s linear infinite}
 @keyframes calc-run{to{--calc-a:360deg}}
-@media (prefers-reduced-motion:reduce){html .calc::after{animation:none;background:linear-gradient(#4fcb9d,#4fcb9d);opacity:.5}}
-html .calc::after{padding:2px;filter:drop-shadow(0 0 6px rgba(79,203,157,.8))}
-html .calc::after{background:conic-gradient(from var(--calc-a),transparent 0deg,transparent 240deg,rgba(79,203,157,.35) 285deg,#4fcb9d 330deg,#f2fff9 357deg,transparent 360deg)}
+@media (prefers-reduced-motion:reduce){html .calc::after{animation:none;background:linear-gradient(var(--brand,#4fcb9d),var(--brand,#4fcb9d));opacity:.5}}
+html .calc::after{padding:2px;filter:drop-shadow(0 0 6px rgba(var(--brand-rgb,79,203,157),.8))}
+html .calc::after{background:conic-gradient(from var(--calc-a),transparent 0deg,transparent 240deg,rgba(var(--brand-rgb,79,203,157),.35) 285deg,var(--brand,#4fcb9d) 330deg,#f2fff9 357deg,transparent 360deg)}
 /* a softer runner: a long fading tail, a soft head, a gentler glow, a little slower */
-html .calc::after{padding:1.5px;filter:drop-shadow(0 0 4px rgba(79,203,157,.45));animation-duration:8s;
-  background:conic-gradient(from var(--calc-a),transparent 0deg,transparent 160deg,rgba(79,203,157,.12) 230deg,rgba(79,203,157,.35) 290deg,rgba(120,225,185,.75) 335deg,rgba(170,240,210,.8) 345deg,transparent 360deg)}
+html .calc::after{padding:1.5px;filter:drop-shadow(0 0 4px rgba(var(--brand-rgb,79,203,157),.45));animation-duration:8s;
+  background:conic-gradient(from var(--calc-a),transparent 0deg,transparent 160deg,rgba(var(--brand-rgb,79,203,157),.12) 230deg,rgba(var(--brand-rgb,79,203,157),.35) 290deg,rgba(120,225,185,.75) 335deg,rgba(170,240,210,.8) 345deg,transparent 360deg)}
 
 /* ---------- Footer: smaller links (still not below the legal line), tighter between them, more air around ---------- */
 @media (min-width:1080px){
@@ -2145,7 +2145,7 @@ html .hero .rate-list li:hover .coin{animation:coin-spin .9s cubic-bezier(.45,0,
 /* buttons blur what is behind them, so the backdrop dots never show through, at rest or on hover */
 html .btn,html .icon-btn,html .lang{-webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1)}
 html .btn-ghost{background:color-mix(in srgb,var(--paper) 70%,transparent)}
-html .btn-ghost:hover,html .btn-ghost:focus-visible{background:color-mix(in srgb,#4fcb9d 12%,color-mix(in srgb,var(--paper) 80%,transparent))}
+html .btn-ghost:hover,html .btn-ghost:focus-visible{background:color-mix(in srgb,var(--brand,#4fcb9d) 12%,color-mix(in srgb,var(--paper) 80%,transparent))}
 /* narrower desktops: less air around the footer links so the language switch and Telegram stay on screen */
 @media (min-width:1080px) and (max-width:1279px){
   html .foot-top{gap:28px}
@@ -2161,8 +2161,8 @@ html .btn-ghost:hover,html .btn-ghost:focus-visible{background:color-mix(in srgb
 @media (min-width:1440px){html .foot-top{gap:64px}html .foot-links{flex-wrap:nowrap}}
 
 /* the step hint (e.g. "Passport or ID card, about 10 minutes") in the brand green with its icon */
-html .step .step-hint{color:#4fcb9d}
-html .step .step-hint svg{color:#4fcb9d;stroke:currentColor}
+html .step .step-hint{color:var(--brand,#4fcb9d)}
+html .step .step-hint svg{color:var(--brand,#4fcb9d);stroke:currentColor}
 html:root[data-theme="light"] .step .step-hint,html:root[data-theme="light"] .step .step-hint svg{color:#167a56}
 @media (prefers-color-scheme:light){html:root:not([data-theme="dark"]) .step .step-hint,html:root:not([data-theme="dark"]) .step .step-hint svg{color:#167a56}}
 
@@ -2194,7 +2194,7 @@ html .hero .facts span{color:var(--muted)}
 html .nav-menu a,html .lang,html .icon-btn,html .seg span,html .tag,html .chip,html .coin-btn,html .menu-btn,html .burger,html .site-header .btn-ghost{
   -webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1)}
 html .nav-menu a,html .lang,html .icon-btn,html .tag,html .chip{background:color-mix(in srgb,var(--paper) 72%,transparent)}
-html .nav-menu a:hover,html .nav-menu a:focus-visible,html .icon-btn:hover,html .icon-btn:focus-visible{background:color-mix(in srgb,#4fcb9d 12%,color-mix(in srgb,var(--paper) 82%,transparent))}
+html .nav-menu a:hover,html .nav-menu a:focus-visible,html .icon-btn:hover,html .icon-btn:focus-visible{background:color-mix(in srgb,var(--brand,#4fcb9d) 12%,color-mix(in srgb,var(--paper) 82%,transparent))}
 
 /* coins flip without a shine */
 html .hero .rate-row .coin::after{content:none;display:none;animation:none}
@@ -2205,3 +2205,171 @@ html .plan .soon-tag{font-size:16px}
 @media (max-width:899px){html .plans{grid-template-columns:1fr}}
 /* the action always sits at the foot of the card, so both plans end on one line */
 @media (min-width:600px){html .plan{grid-template-rows:auto auto auto auto 1fr}html .plan-foot{align-self:end}}
+
+/* the coin disc inside the calculator field sits above the frosted field */
+html .control-wrap > .coin{z-index:3}
+
+/* ==========================================================================
+   Palette (01.12.2026): after the owner's reference of interlocking rings —
+   cyan, blue, violet and magenta on deep navy. Violet is the brand colour;
+   the four-hue gradient is kept for the two big panels and the logo.
+   ========================================================================== */
+html:root,html:root[data-theme="light"],html:root[data-theme="dark"]{
+  --brand:#8b5cf6;--brand-rgb:139,92,246;--brand-hi:#a78bfa;--brand-deep:#6d28d9;
+  --brand-cyan:#22d3ee;--brand-blue:#3b82f6;--brand-magenta:#ec4899;
+  --brand-grad:linear-gradient(120deg,#0891b2 0%,#3b5bdb 32%,#7c3aed 62%,#c026d3 86%,#db2777 100%);
+  --logo-bg:#8b5cf6;--res-bg:var(--brand-grad);
+  --res-ink:#ffffff;--res-muted:rgba(255,255,255,.8);--res-line:rgba(255,255,255,.24);
+  --res-btn:#ffffff;--res-btn-ink:#1e1b4b;--res-btn-hover:#0f1026;
+  --accent:#8b5cf6;--accent-hi:#a78bfa;--accent-hover:#7c3aed;--on-accent:#ffffff;--accent-soft:rgba(139,92,246,.14);--accent-text:#a78bfa;
+  --sc-node:#8b5cf6;--sc-ic:#8b5cf6;--glow:139,92,246;--glow-2:34,211,238
+}
+/* deep navy ground in the dark theme */
+@media (prefers-color-scheme:dark){html:root:not([data-theme="light"]){--paper:#0a0e1c;--card:#111729;--card-hero:#111729;--card-solid:#111729;--field:#0d1224;--ink:#eef0fa;--muted:#9aa1bd;--line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.16);--chip-bg:#111729;--header-glass:rgba(10,14,28,.86);--menu-glass:#0a0e1c}}
+html:root[data-theme="dark"]{--paper:#0a0e1c;--card:#111729;--card-hero:#111729;--card-solid:#111729;--field:#0d1224;--ink:#eef0fa;--muted:#9aa1bd;--line:rgba(255,255,255,.08);--line-strong:rgba(255,255,255,.16);--chip-bg:#111729;--header-glass:rgba(10,14,28,.86);--menu-glass:#0a0e1c}
+/* a cool pale ground in the light theme, violet text accents dark enough to read */
+@media (prefers-color-scheme:light){html:root:not([data-theme="dark"]){--paper:#f4f5fb;--ink:#12142a;--muted:#555a75;--accent-text:#6d28d9;--header-glass:rgba(244,245,251,.86);--menu-glass:#f4f5fb}}
+html:root[data-theme="light"]{--paper:#f4f5fb;--ink:#12142a;--muted:#555a75;--accent-text:#6d28d9;--header-glass:rgba(244,245,251,.86);--menu-glass:#f4f5fb}
+body{background:var(--paper)}
+
+/* the first screen glow in the new hues */
+html .hero{background:
+  radial-gradient(50% 60% at 78% 38%,rgba(139,92,246,.16),transparent 72%),
+  radial-gradient(35% 45% at 92% 70%,rgba(236,72,153,.10),transparent 70%),
+  radial-gradient(40% 50% at 8% 0%,rgba(34,211,238,.07),transparent 70%),
+  var(--paper)}
+
+/* the calculator result and the final call: the gradient panel with white ink */
+html .result{background:var(--brand-grad);color:#fff;--ink:#fff;--muted:rgba(255,255,255,.8);--line:rgba(255,255,255,.24);--panel-ink:#fff;--panel-muted:rgba(255,255,255,.8);--panel-line:rgba(255,255,255,.24)}
+html .result .res-big,html .result dd,html .result dt,html .result p,html .result span{color:inherit}
+html .result .res-note,html .result dt{color:rgba(255,255,255,.82)}
+html .final-in{background:var(--brand-grad);color:#fff}
+html .final h2,html .final p{color:#fff}
+html .result .btn-primary,html .final .btn-primary,html .result .btn-primary:focus-visible,html .final .btn-primary:focus-visible{background:#fff;color:#1e1b4b;box-shadow:none}
+html .result .btn-primary:hover,html .final .btn-primary:hover{background:#0f1026;color:#fff;box-shadow:none}
+html .result :focus-visible,html .final :focus-visible{outline-color:#fff}
+
+/* primary button hover and the light theme step hint in the new brand */
+html .btn-primary:hover,html .btn-primary:focus-visible{background:var(--brand);color:#fff}
+html:root[data-theme="light"] .step .step-hint,html:root[data-theme="light"] .step .step-hint svg{color:#6d28d9}
+@media (prefers-color-scheme:light){html:root:not([data-theme="dark"]) .step .step-hint,html:root:not([data-theme="dark"]) .step .step-hint svg{color:#6d28d9}}
+/* rate and plan figures that were green read in violet; in the light theme a deeper violet */
+html:root[data-theme="light"] .plan-main .rows > div:first-child dd,html:root[data-theme="light"] .hero a.rate-row:hover .rate b{color:#6d28d9}
+
+/* pure black ground in the dark theme, no gradients behind the first screen */
+@media (prefers-color-scheme:dark){html:root:not([data-theme="light"]){--paper:#000000;--card:#0f1016;--card-hero:#0f1016;--card-solid:#0f1016;--field:#0b0c12;--chip-bg:#0f1016;--header-glass:rgba(0,0,0,.86);--menu-glass:#000000}}
+html:root[data-theme="dark"]{--paper:#000000;--card:#0f1016;--card-hero:#0f1016;--card-solid:#0f1016;--field:#0b0c12;--chip-bg:#0f1016;--header-glass:rgba(0,0,0,.86);--menu-glass:#000000}
+html .hero{background:var(--paper)}
+
+/* ==========================================================================
+   Neon (01.12.2026): the same four hues pushed bright and saturated.
+   Dark ink on the bright gradient panels, a soft neon glow on hovers and the logo.
+   ========================================================================== */
+html:root,html:root[data-theme="light"],html:root[data-theme="dark"]{
+  --brand:#b14bff;--brand-rgb:177,75,255;--brand-hi:#c77dff;--brand-deep:#8a2be2;
+  --brand-cyan:#00e5ff;--brand-blue:#3d7bff;--brand-magenta:#ff2bd6;
+  --brand-grad:linear-gradient(120deg,#00e5ff 0%,#3d7bff 30%,#b14bff 62%,#ff2bd6 100%);
+  --logo-bg:#b14bff;--res-bg:var(--brand-grad);
+  --res-ink:#0a0018;--res-muted:rgba(10,0,24,.78);--res-line:rgba(10,0,24,.22);
+  --res-btn:#0a0018;--res-btn-ink:#ffffff;--res-btn-hover:#1e0b3a;
+  --accent:#b14bff;--accent-hi:#c77dff;--accent-hover:#9d3bf0;--accent-soft:rgba(177,75,255,.16);--accent-text:#c77dff;
+  --sc-node:#b14bff;--sc-ic:#b14bff;--glow:177,75,255;--glow-2:0,229,255
+}
+html:root[data-theme="light"]{--accent-text:#7b1fd6}
+@media (prefers-color-scheme:light){html:root:not([data-theme="dark"]){--accent-text:#7b1fd6}}
+
+html .result{color:#0a0018;--ink:#0a0018;--muted:rgba(10,0,24,.78);--line:rgba(10,0,24,.22);--panel-ink:#0a0018;--panel-muted:rgba(10,0,24,.78);--panel-line:rgba(10,0,24,.22)}
+html .result .res-note,html .result dt{color:rgba(10,0,24,.78)}
+html .final-in{color:#0a0018}
+html .final h2,html .final p{color:#0a0018}
+html .result .btn-primary,html .final .btn-primary,html .result .btn-primary:focus-visible,html .final .btn-primary:focus-visible{background:#0a0018;color:#fff}
+html .result .btn-primary:hover,html .final .btn-primary:hover{background:#fff;color:#0a0018;box-shadow:0 0 22px rgba(255,255,255,.6)}
+html .result :focus-visible,html .final :focus-visible{outline-color:#0a0018}
+
+/* neon glow on hovers and the logo */
+html .btn-primary:hover,html .btn-primary:focus-visible{background:var(--brand);color:#fff;box-shadow:0 0 0 1px rgba(177,75,255,.6),0 0 24px rgba(177,75,255,.55)}
+html .btn-ghost:hover,html .btn-ghost:focus-visible{box-shadow:0 0 18px rgba(177,75,255,.35)}
+html .logo svg{filter:drop-shadow(0 0 6px rgba(177,75,255,.55))}
+html:root[data-theme="light"] .plan-main .rows > div:first-child dd,html:root[data-theme="light"] .hero a.rate-row:hover .rate b{color:#7b1fd6}
+html:root[data-theme="light"] .step .step-hint,html:root[data-theme="light"] .step .step-hint svg{color:#7b1fd6}
+@media (prefers-color-scheme:light){html:root:not([data-theme="dark"]) .step .step-hint,html:root:not([data-theme="dark"]) .step .step-hint svg{color:#7b1fd6}}
+
+/* ==========================================================================
+   Cobalt (01.12.2026): after the owner's reference of the blue triangle-frame cube.
+   One brand blue, a deep-to-bright blue gradient for the two big panels and the logo,
+   white ink on the panels, a soft blue glow on hovers and the logo.
+   ========================================================================== */
+/* the extra :not() selectors outrank the green ":root:not([data-theme=light])" blocks of glass.css and schema.css, which otherwise win when the visitor never picked a theme */
+html:root,html:root[data-theme="light"],html:root[data-theme="dark"],html:root:not([data-theme="light"]),html:root:not([data-theme="dark"]){
+  --brand:#2f4bff;--brand-rgb:47,75,255;--brand-hi:#5b7bff;--brand-deep:#1a2bd6;
+  --brand-cyan:#5b8cff;--brand-blue:#2f4bff;--brand-magenta:#1a2bd6;
+  --brand-grad:linear-gradient(120deg,#0b1ab0 0%,#1f36e8 40%,#2f4bff 65%,#4f78ff 100%);
+  --logo-bg:#2f4bff;--res-bg:var(--brand-grad);
+  --res-ink:#ffffff;--res-muted:rgba(255,255,255,.8);--res-line:rgba(255,255,255,.24);
+  --res-btn:#ffffff;--res-btn-ink:#0b1ab0;--res-btn-hover:#000000;
+  --accent:#2f4bff;--accent-hi:#5b7bff;--accent-hover:#1f36e8;--accent-soft:rgba(47,75,255,.16);--accent-text:#6f8cff;
+  --sc-node:#2f4bff;--sc-ic:#2f4bff;--glow:47,75,255;--glow-2:91,140,255
+}
+html:root[data-theme="light"]{--accent-text:#1f36e8}
+@media (prefers-color-scheme:light){html:root:not([data-theme="dark"]){--accent-text:#1f36e8}}
+
+html .result{color:#fff;--ink:#fff;--muted:rgba(255,255,255,.8);--line:rgba(255,255,255,.24);--panel-ink:#fff;--panel-muted:rgba(255,255,255,.8);--panel-line:rgba(255,255,255,.24)}
+html .result .res-note,html .result dt{color:rgba(255,255,255,.82)}
+html .final-in{color:#fff}
+html .final h2,html .final p{color:#fff}
+html .result .btn-primary,html .final .btn-primary,html .result .btn-primary:focus-visible,html .final .btn-primary:focus-visible{background:#fff;color:#0b1ab0}
+html .result .btn-primary:hover,html .final .btn-primary:hover{background:#000;color:#fff;box-shadow:0 0 22px rgba(91,140,255,.6)}
+html .result :focus-visible,html .final :focus-visible{outline-color:#fff}
+
+html .btn-primary:hover,html .btn-primary:focus-visible{background:var(--brand);color:#fff;box-shadow:0 0 0 1px rgba(47,75,255,.6),0 0 24px rgba(47,75,255,.55)}
+html .btn-ghost:hover,html .btn-ghost:focus-visible{box-shadow:0 0 18px rgba(47,75,255,.35)}
+html .logo svg{filter:drop-shadow(0 0 6px rgba(47,75,255,.55))}
+/* figures that read in the brand colour: a lighter blue on black, a deeper blue on the light ground */
+html .plan-main .rows > div:first-child dd,html .hero a.rate-row:hover .rate b,html .hero a.rate-row:hover .rate-name b{color:#6f8cff}
+html:root[data-theme="light"] .plan-main .rows > div:first-child dd,html:root[data-theme="light"] .hero a.rate-row:hover .rate b,html:root[data-theme="light"] .hero a.rate-row:hover .rate-name b{color:#1f36e8}
+html .step .step-hint,html .step .step-hint svg{color:#6f8cff}
+html:root[data-theme="light"] .step .step-hint,html:root[data-theme="light"] .step .step-hint svg{color:#1f36e8}
+@media (prefers-color-scheme:light){html:root:not([data-theme="dark"]) .step .step-hint,html:root:not([data-theme="dark"]) .step .step-hint svg{color:#1f36e8}}
+
+/* the hero cube can be turned by dragging; vertical swipes still scroll the page on phones */
+html .holo{cursor:grab;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html .holo.is-drag{cursor:grabbing}
+
+/* brighter blue on buttons: the hover fill and the glow are a lighter, more saturated cobalt (#2f5cff keeps
+   5:1 contrast with white text); the white buttons on the blue panels take the same bright blue as text */
+html .btn-primary:hover,html .btn-primary:focus-visible{background:#2f5cff;color:#fff;box-shadow:0 0 0 1px rgba(80,125,255,.75),0 0 28px rgba(60,110,255,.7)}
+html .btn-ghost:hover,html .btn-ghost:focus-visible{box-shadow:0 0 0 1px rgba(80,125,255,.55),0 0 22px rgba(60,110,255,.5)}
+html .result .btn-primary,html .final .btn-primary,html .result .btn-primary:focus-visible,html .final .btn-primary:focus-visible{background:#fff;color:#1f4bff}
+html .result .btn-primary:hover,html .final .btn-primary:hover{background:#000;color:#fff;box-shadow:0 0 26px rgba(120,160,255,.75)}
+
+/* the hero object is now a rendered picture: the colour image shown through an alpha mask, so the white
+   ground of the render drops away on both themes; a soft cobalt glow under it on black */
+html .holo::after{display:none}
+html .holo-obj{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;will-change:transform;transform-style:flat;
+  filter:drop-shadow(0 24px 48px rgba(47,92,255,.32))}
+html .holo-img{display:block;width:90%;height:auto;pointer-events:none;-webkit-user-drag:none;
+  -webkit-mask-image:url(holo-cube-mask.png);mask-image:url(holo-cube-mask.png);-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+html:root[data-theme="light"] .holo-obj{filter:drop-shadow(0 22px 40px rgba(20,40,160,.18))}
+@media (prefers-color-scheme:light){html:root:not([data-theme="dark"]) .holo-obj{filter:drop-shadow(0 22px 40px rgba(20,40,160,.18))}}
+
+/* the 3D model replaces the picture once its first frame is drawn; a faint cobalt glow sits behind it on black */
+html .holo.is-3d .holo-obj{display:none}
+html .holo .holo-gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+html .holo.is-3d::before{content:"";position:absolute;inset:12%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(47,92,255,.22),rgba(47,92,255,0) 72%)}
+html:root[data-theme="light"] .holo.is-3d::before{background:radial-gradient(closest-side,rgba(47,92,255,.1),rgba(47,92,255,0) 72%)}
+@media (prefers-color-scheme:light){html:root:not([data-theme="dark"]) .holo.is-3d::before{background:radial-gradient(closest-side,rgba(47,92,255,.1),rgba(47,92,255,0) 72%)}}
+
+/* the rest of the older green variables, set blue for every theme state (same reach as the cobalt block) */
+html:root,html:root[data-theme="light"],html:root[data-theme="dark"],html:root:not([data-theme="light"]),html:root:not([data-theme="dark"]){
+  --on-accent:#ffffff;--brass:#2f4bff;--brass-text:#2f4bff;
+  --panel-accent:#2f4bff;--panel-accent-hover:#5b7bff;--panel-on-accent:#ffffff;
+  --panel-bg:radial-gradient(120% 90% at 100% 0%,rgba(47,75,255,.30),transparent 58%),linear-gradient(180deg,rgba(47,75,255,.10),rgba(47,75,255,.03));
+  --haze:rgba(47,75,255,.12);--plate-glow:rgba(47,75,255,.2);--sc-trace:rgba(47,75,255,.4);--sc-pulse:47,75,255;--art-2:#2f4bff;
+  --res-ink:#ffffff;--res-muted:rgba(255,255,255,.82);--res-line:rgba(255,255,255,.24);--res-btn:#ffffff;--res-btn-ink:#1f4bff;--res-btn-hover:#000000
+}
+/* the blue result panel: every line of text white */
+html body .result .res-label,html body .result .res-total,html body .result .res-total span,html body .result .res-note,html body .result dt{color:rgba(255,255,255,.82)}
+html body .result .res-big,html body .result dd{color:#fff}
+/* the calculator's running light round the border: blue fading to a bright blue tip */
+html .calc::after{background:conic-gradient(from var(--calc-a),transparent 0deg,transparent 160deg,rgba(47,75,255,.12) 230deg,rgba(47,75,255,.4) 290deg,rgba(91,123,255,.8) 335deg,rgba(150,175,255,.9) 345deg,transparent 360deg)}
