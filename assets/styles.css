@@ -563,6 +563,63 @@ html .plan h3{margin:0}
 html .notice-i{display:block;width:22px;height:22px;margin-top:0;border:0;border-radius:0;font:inherit;color:var(--warn)}
 
 /* ==========================================================================
+   Income sources: three equal cards. A line drawing on top (one accent per card,
+   thin strokes, dashed links), then a dark tag with the coins, the label and the text.
+   The drawings are still and move only while the card is hovered. Reduced motion keeps them still.
+   ========================================================================== */
+.sources-grid{display:grid;gap:16px}
+@media (min-width:900px){.sources-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}}
+.src-tile{--art:var(--sc-node,var(--accent));display:flex;flex-direction:column;overflow:hidden;padding:0;min-width:0}
+.src-art{height:190px;display:grid;place-items:center;padding:8px 16px 0}
+.src-art svg{width:100%;max-width:320px;height:100%;overflow:visible;fill:none;stroke:var(--art);stroke-width:1.5}
+.src-body{display:grid;gap:8px;padding:8px 24px 26px}
+.src-coins{display:flex;align-items:center;gap:12px;margin:0 0 4px}
+.src-coins b{font-weight:500;font-size:16px}
+.src-discs{display:flex}
+.src-discs .coin{box-shadow:0 0 0 2px var(--card-solid,var(--card))}
+.src-discs .coin + .coin{margin-left:-8px}
+.src-tile .src-label{margin:0}
+.src-text{margin:0;font-size:16px;line-height:1.55;color:var(--muted)}
+
+/* drawing details: lines in the card's accent, coins in their own colours */
+.src-art .art-links path{stroke-dasharray:5 6;opacity:.7}
+.src-art svg{color:var(--art)}
+.src-art .art-cc{fill:var(--card-solid,var(--card));stroke:var(--art)}
+.src-art .art-cg{color:var(--art);pointer-events:none}
+.src-art .art-nodes rect{fill:var(--art);stroke:none}
+.src-art .art-dots circle{fill:var(--art);stroke:none;opacity:0;transition:opacity .2s}
+.src-tile:hover .art-dots circle{opacity:1}
+.src-tile:hover .art-links path{animation:art-flow var(--anim-flow,1.2s) linear infinite;opacity:1}
+@keyframes art-flow{to{stroke-dashoffset:-22}}
+/* staking: blocks of the chain the coins support; they confirm one after another */
+.src-art .art-blocks rect{fill:var(--card-solid,var(--card))}
+.src-art .art-blocks rect{animation:art-block var(--anim-cycle,3s) var(--anim-ease,ease) infinite;animation-delay:calc(var(--k) * .375s)}
+@keyframes art-block{0%,60%,100%{fill:var(--card-solid,var(--card))}20%{fill:color-mix(in srgb,var(--art) 16%,transparent)}}
+/* protocols and loans: a verified protocol, a loan smaller than its collateral */
+.src-art .art-box{fill:var(--card-solid,var(--card))}
+.src-art .art-tick{stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.src-art .art-collat{fill:url(#art-hatch)}
+.src-art .art-loan{fill:none;stroke-dasharray:4 4}
+.src-art .art-base{stroke-linecap:round}
+.src-art .art-loan{transform-box:fill-box;transform-origin:bottom;animation:art-loan var(--anim-cycle,3s) var(--anim-ease,ease) infinite}
+@keyframes art-loan{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.85)}}
+/* same coin: placed, paid monthly, returned grown, for every coin in turn */
+.src-art .art-line{stroke-dasharray:5 6}
+.src-art .art-ticks{stroke-linecap:round}
+.src-art .art-gain{fill:none;stroke-dasharray:2 4;opacity:.6;transform-box:fill-box;transform-origin:center;animation:art-spin 12s linear infinite}
+.src-tile:not(:hover) .art-drops circle{visibility:hidden}
+.src-art .art-drops circle{fill:var(--art);stroke:none;opacity:0;animation:art-drip var(--anim-cycle,3s) var(--anim-ease,ease) infinite;animation-delay:calc(var(--k) * 1s)}
+@keyframes art-drip{0%{transform:translateY(0);opacity:0}15%{opacity:1}75%{transform:translateY(56px);opacity:1}100%{transform:translateY(60px);opacity:0}}
+.src-art .art-cyc{opacity:0;animation:art-cyc 15s steps(1,end) infinite;animation-delay:calc((var(--k) * 3s) - 15s)}
+.src-art .art-cyc:first-of-type{opacity:1}
+@keyframes art-cyc{0%{opacity:1}20%{opacity:0}100%{opacity:0}}
+@keyframes art-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.src-art *{animation:none!important}}
+
+/* Step and security drawings belong to the "schema" style; other styles keep their icons. */
+.step-art,.trust-art{display:none}
+
+/* ==========================================================================
    Glass layer. Loaded after styles.css when config.json has "style": "glass".
    It keeps every layout rule from styles.css and replaces the visual world:
    smoked-glass plates, one emerald used as light, capsule controls, a single
@@ -766,7 +823,7 @@ b,strong{font-weight:500}
 .logo{font-weight:500;letter-spacing:-.01em}
 
 /* ---------- Plates: every card is the same smoked glass ---------- */
-.rates,.steps,.plan,.calc,.sources,.trust-card,.partner,.stub-calc,.toc{
+.rates,.steps,.plan,.calc,.src-tile,.trust-card,.partner,.stub-calc,.toc{
   --plate-fill:var(--card);
   --plate-light:linear-gradient(160deg,var(--sheen),transparent 42%);
   position:relative;
@@ -778,7 +835,7 @@ b,strong{font-weight:500}
   backdrop-filter:var(--glass-blur);
 }
 /* The rim: a 1px gradient ring drawn on its own layer, so it never shows through the translucent body. */
-.rates::after,.steps::after,.plan::after,.calc::after,.sources::after,.trust-card::after,.partner::after,.stub-calc::after,.toc::after{
+.rates::after,.steps::after,.plan::after,.calc::after,.src-tile::after,.trust-card::after,.partner::after,.stub-calc::after,.toc::after{
   content:"";position:absolute;inset:0;z-index:2;padding:1px;border-radius:inherit;pointer-events:none;background:var(--rim);
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;
   mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
@@ -786,10 +843,10 @@ b,strong{font-weight:500}
 .plan:hover,.trust-card:hover{--rim:var(--rim-hi)}
 .rates{--plate-fill:var(--card-hero)}   /* the hero plate lets more of the dome through */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .rates,.steps,.plan,.calc,.sources,.trust-card,.partner,.stub-calc,.toc{--plate-fill:var(--card-solid)}
+  .rates,.steps,.plan,.calc,.src-tile,.trust-card,.partner,.stub-calc,.toc{--plate-fill:var(--card-solid)}
 }
 @media (prefers-reduced-transparency:reduce){
-  .rates,.steps,.plan,.calc,.sources,.trust-card,.partner,.stub-calc,.toc{--plate-fill:var(--card-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
+  .rates,.steps,.plan,.calc,.src-tile,.trust-card,.partner,.stub-calc,.toc{--plate-fill:var(--card-solid);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 
 /* ---------- Buttons and capsules ---------- */
@@ -1021,149 +1078,597 @@ a.rate-row:hover,a.rate-row:focus-visible{background:linear-gradient(90deg,rgba(
 }
 
 /* ==========================================================================
-   Liquid glass variant. Loaded after glass.css when "style" is "liquid".
-   Every glass surface gets a thick, rounded bevel (several inset highlights,
-   brighter on the lower-right as on a lens) and, where the browser supports
-   it (Chromium), the backdrop seen through it is bent by an SVG displacement
-   filter. Elsewhere the existing frosted blur stays as the fallback.
+   "schema" style. Loaded after glass.css (no liquid layer, no WebGL fluid).
+   A flat technical sheet: near-black ground (off-white in light), a line grid
+   with a few lit emerald traces behind the hero, flat plates with one hairline
+   rim, rectangular controls, flat line icons in small framed squares.
+   No glass, no blur on plates, no glow. Emerald marks data and the lit traces.
    ========================================================================== */
 :root{
-  --lq-bevel:
-    inset 3px 3px .5px -3px rgba(11,60,45,.16),
-    inset -3px -3px .5px -3px rgba(11,60,45,.14),
-    inset 1px 1px 1px -.5px rgba(11,60,45,.12),
-    inset -1px -1px 1px -.5px rgba(11,60,45,.12),
-    inset 0 0 6px 6px rgba(255,255,255,.35),
-    inset 0 0 2px 2px rgba(255,255,255,.4),
-    0 2px 6px rgba(11,25,21,.08),
-    0 0 12px rgba(255,255,255,.4);
-  --lq-bevel-lg:
-    inset 4px 4px 1px -4px rgba(0,0,0,.4),
-    inset -4px -4px 1px -4px rgba(0,0,0,.35),
-    inset 1px 1px 1px -.5px rgba(0,0,0,.22),
-    inset -1px -1px 1px -.5px rgba(0,0,0,.22),
-    inset 0 0 18px 6px rgba(255,255,255,.28),
-    inset 0 0 3px 2px rgba(255,255,255,.35),
-    0 30px 60px -36px rgba(11,60,45,.35);
+  color-scheme:light;
+  --ink:#0d1110;
+  --paper:#f5f6f5;
+  --card:#ffffff;
+  --card-hero:#ffffff;
+  --card-solid:#ffffff;
+  --field:#ffffff;
+  --muted:#535c58;
+  --muted-on-glow:#535c58;
+  --line:rgba(13,17,16,.1);
+  --line-strong:rgba(13,17,16,.2);
+  --glass-rim:rgba(13,17,16,.14);
+  --glass-rim-hi:rgba(13,17,16,.32);
+  --chip-bg:#ffffff;
+  --btn-smoke:#ffffff;
+  --glass-hi:none;
+  --shadow:none;
+  --rim:none;
+  --rim-hi:none;
+  --sheen:transparent;
+  --hover-fill:rgba(13,17,16,.05);
+  --header-glass:rgba(245,246,245,.86);
+  --menu-glass:#f5f6f5;
+  --lang-on-bg:#0d1110;
+  --lang-on-ink:#ffffff;
+  --btn-main:#0d1110;
+  --btn-main-ink:#ffffff;
+  --btn-main-hover:#2a302e;
+  --sc-grid:rgba(13,17,16,.07);
+  --sc-cross:rgba(13,17,16,.22);
+  --sc-trace:rgba(18,105,79,.3);
+  --sc-node:#12694f;
+  --sc-pulse:18,105,79;
+  --sc-frame:#ffffff;
+  --sc-ic:#12694f;
+  --art-2:#1f7f86;
+  --r-s:8px;
+  --r-m:8px;
+  --r-l:12px;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --lq-bevel:
-      inset 3px 3px .5px -3.5px rgba(255,255,255,.09),
-      inset -3px -3px .5px -3.5px rgba(255,255,255,.85),
-      inset 1px 1px 1px -.5px rgba(255,255,255,.6),
-      inset -1px -1px 1px -.5px rgba(255,255,255,.6),
-      inset 0 0 6px 6px rgba(255,255,255,.12),
-      inset 0 0 2px 2px rgba(255,255,255,.06),
-      0 0 12px rgba(0,0,0,.15);
-    --lq-bevel-lg:
-      inset 4px 4px 1px -4.5px rgba(255,255,255,.1),
-      inset -4px -4px 1px -4.5px rgba(255,255,255,.7),
-      inset 1px 1px 1px -.5px rgba(255,255,255,.4),
-      inset -1px -1px 1px -.5px rgba(255,255,255,.4),
-      inset 0 0 22px 6px rgba(255,255,255,.07),
-      inset 0 0 3px 2px rgba(255,255,255,.05),
-      0 40px 80px -50px rgba(0,0,0,.9);
+    color-scheme:dark;
+    --ink:#eef1f0;
+    --paper:#0a0b0b;
+    --card:#111413;
+    --card-hero:#111413;
+    --card-solid:#111413;
+    --field:#0d0f0f;
+    --muted:#9aa3a0;
+    --muted-on-glow:#9aa3a0;
+    --line:rgba(255,255,255,.08);
+    --line-strong:rgba(255,255,255,.16);
+    --glass-rim:rgba(255,255,255,.12);
+    --glass-rim-hi:rgba(255,255,255,.28);
+    --chip-bg:#141817;
+    --btn-smoke:#141817;
+    --hover-fill:rgba(255,255,255,.05);
+    --header-glass:rgba(10,11,11,.86);
+    --menu-glass:#0a0b0b;
+    --lang-on-bg:#eef1f0;
+    --lang-on-ink:#0a0b0b;
+    --btn-main:#f2f4f3;
+    --btn-main-ink:#0a0b0b;
+    --btn-main-hover:#d4d9d7;
+    --sc-grid:rgba(255,255,255,.075);
+    --sc-cross:rgba(255,255,255,.22);
+    --sc-trace:rgba(53,199,149,.32);
+    --sc-node:#35c795;
+    --sc-pulse:116,224,187;
+    --sc-frame:#141817;
+    --sc-ic:#74e0bb;
+    --art-2:#3ab8ba;
   }
 }
 :root[data-theme="dark"]{
-  --lq-bevel:
-    inset 3px 3px .5px -3.5px rgba(255,255,255,.09),
-    inset -3px -3px .5px -3.5px rgba(255,255,255,.85),
-    inset 1px 1px 1px -.5px rgba(255,255,255,.6),
-    inset -1px -1px 1px -.5px rgba(255,255,255,.6),
-    inset 0 0 6px 6px rgba(255,255,255,.12),
-    inset 0 0 2px 2px rgba(255,255,255,.06),
-    0 0 12px rgba(0,0,0,.15);
-  --lq-bevel-lg:
-    inset 4px 4px 1px -4.5px rgba(255,255,255,.1),
-    inset -4px -4px 1px -4.5px rgba(255,255,255,.7),
-    inset 1px 1px 1px -.5px rgba(255,255,255,.4),
-    inset -1px -1px 1px -.5px rgba(255,255,255,.4),
-    inset 0 0 22px 6px rgba(255,255,255,.07),
-    inset 0 0 3px 2px rgba(255,255,255,.05),
-    0 40px 80px -50px rgba(0,0,0,.9);
+  color-scheme:dark;
+  --ink:#eef1f0;
+  --paper:#0a0b0b;
+  --card:#111413;
+  --card-hero:#111413;
+  --card-solid:#111413;
+  --field:#0d0f0f;
+  --muted:#9aa3a0;
+  --muted-on-glow:#9aa3a0;
+  --line:rgba(255,255,255,.08);
+  --line-strong:rgba(255,255,255,.16);
+  --glass-rim:rgba(255,255,255,.12);
+  --glass-rim-hi:rgba(255,255,255,.28);
+  --chip-bg:#141817;
+  --btn-smoke:#141817;
+  --hover-fill:rgba(255,255,255,.05);
+  --header-glass:rgba(10,11,11,.86);
+  --menu-glass:#0a0b0b;
+  --lang-on-bg:#eef1f0;
+  --lang-on-ink:#0a0b0b;
+  --btn-main:#f2f4f3;
+  --btn-main-ink:#0a0b0b;
+  --btn-main-hover:#d4d9d7;
+  --sc-grid:rgba(255,255,255,.075);
+  --sc-cross:rgba(255,255,255,.22);
+  --sc-trace:rgba(53,199,149,.32);
+  --sc-node:#35c795;
+  --sc-pulse:116,224,187;
+  --sc-frame:#141817;
+  --sc-ic:#74e0bb;
+  --art-2:#3ab8ba;
 }
 
-/* ---------- Small glass: capsules, ghost buttons, chips ---------- */
-.btn-ghost,.icon-btn,.nav-menu ul,.lang,.seg span,.tag,.chip,.bonus,.partner-logo,.coin-btn,.control,.faq summary::after,.stub-art{
-  border-color:transparent;
-  box-shadow:var(--lq-bevel);
-  /* Frosted only, no SVG displacement: on small pills the distortion pulled transparent pixels in
-     from outside the element and drew a black edge around them. The bevel still gives the lens look. */
-  -webkit-backdrop-filter:blur(10px) saturate(140%);
-  backdrop-filter:blur(10px) saturate(140%);
-  transition:transform .3s,box-shadow .3s,background-color .2s;
-}
-.btn-ghost:hover,.icon-btn:hover{transform:scale(1.04);border-color:transparent}
-/* Selected term: one accent line (the border). No inset ring and no bevel over it, which read as a second outline. */
-.seg input:checked + span{border-color:var(--accent);box-shadow:none}
-.control:hover{border-color:transparent}
-.control[aria-invalid="true"]{box-shadow:var(--lq-bevel),inset 0 0 0 1px var(--warn)}
+/* ---------- Ground: flat, no haze, no dome ---------- */
+.hero::before,.hero::after,.block::before,#plans::before,.hero-copy::before{display:none}
+.hero .flute{-webkit-mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);mask-image:linear-gradient(to bottom,#000 55%,transparent 100%);-webkit-mask-composite:source-over;mask-composite:add}
 
-/* Primary pills keep their emerald fill and gain the same lens edge. */
-.btn-primary{box-shadow:var(--lq-bevel),0 16px 30px -18px rgba(var(--glow),.85)}
-.btn-primary:hover{transform:scale(1.04)}
-
-/* ---------- Large glass: plates ---------- */
-.rates,.steps,.plan,.calc,.sources,.trust-card,.partner,.stub-calc{
-  box-shadow:var(--lq-bevel-lg);
-  -webkit-backdrop-filter:var(--glass-blur);
-  backdrop-filter:var(--glass-blur);
-}
-/* The SVG-displaced backdrop renders only in Chromium (Chrome, Edge, Android). Safari and Firefox parse url()
-   in backdrop-filter but draw nothing, which would strip the plates' blur, so it is gated on a class set in boot.js. */
-html.lq-svg :is(.rates,.steps,.plan,.calc,.sources,.trust-card,.partner,.stub-calc){
-  backdrop-filter:url(#liquid-glass-lg) saturate(150%);
-}
-/* The bevel now draws the edge, so the thin gradient ring is quieter. */
-.rates::after,.steps::after,.plan::after,.calc::after,.sources::after,.trust-card::after,.partner::after,.stub-calc::after{opacity:.45}
-.plan-main{box-shadow:var(--lq-bevel-lg),0 50px 90px -60px rgba(var(--glow),.6)}
-.plan-main::after{opacity:1}
-
-@media (prefers-reduced-motion:reduce){
-  .btn-ghost:hover,.icon-btn:hover,.btn-primary:hover{transform:none}
+/* Blueprint frame: two hairlines down the container edges, and a hairline across the top of each section. */
+main{position:relative}
+@media (min-width:1080px){
+  main::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+    background:linear-gradient(var(--line),var(--line)) calc(50% - min(640px,50%) + 12px) 0/1px 100% no-repeat,
+               linear-gradient(var(--line),var(--line)) calc(50% + min(640px,50%) - 12px) 0/1px 100% no-repeat}
+  .block{border-top:1px solid var(--line)}
 }
 
-/* The coin disc in the calculator field sits above the field's bent glass, not under it. */
-.control-wrap > .coin{z-index:2}
+/* ---------- Plates: flat, one hairline rim, no blur, no sheen ---------- */
+.rates,.steps,.plan,.calc,.src-tile,.trust-card,.partner,.stub-calc,.toc{
+  background:var(--card);
+  box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  border:1px solid var(--line);
+  border-radius:var(--r-l);
+}
+.rates::after,.steps::after,.plan::after,.calc::after,.src-tile::after,.trust-card::after,.partner::after,.stub-calc::after,.toc::after{display:none}
+.plan:hover,.trust-card:hover,.src-tile:hover{border-color:var(--line-strong)}
+.plan-main{border-color:var(--sc-node);box-shadow:none}
+.plan-main:hover{border-color:var(--sc-node)}
+.partner{background:var(--card)}
+.notice{-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:var(--r-m)}
+.result,.final{background:var(--card)}
+.result{border:1px solid var(--line)}
+.site-header.is-stuck{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.menu{-webkit-backdrop-filter:none;backdrop-filter:none}
 
-/* Hover: buttons and language options glow in the brand emerald, tight to the edge. */
-/* No hard 1px ring on buttons: the bevel already draws the edge, a second line read as a doubled outline. */
-.btn-primary:hover,.btn-primary:focus-visible{box-shadow:var(--lq-bevel),0 0 16px 1px rgba(var(--glow),.6),0 0 30px 4px rgba(var(--glow),.22)}
-/* Glass (transparent) buttons glow inward: the emerald light fills the pill from its edge instead of spilling out. */
-.btn-ghost:hover,.btn-ghost:focus-visible,.icon-btn:hover,.icon-btn:focus-visible{box-shadow:var(--lq-bevel),inset 0 0 18px 2px rgba(var(--glow),.45),inset 0 0 6px rgba(var(--glow),.35)}
-/* Switchers (header nav, language, calculator term): one hover — an emerald 1px ring with a tight halo, no fill. */
-.lang a,.nav-menu a{transition:box-shadow .3s,background-color .2s,color .2s}
-.lang a:hover,.lang a:focus-visible,.nav-menu a:hover,.nav-menu a:focus-visible{color:var(--ink);background:transparent;box-shadow:0 0 0 1px rgba(var(--glow),.7),0 0 13px 1px rgba(var(--glow),.6),0 0 24px 3px rgba(var(--glow),.2)}
-.lang a[aria-current]:hover,.lang a[aria-current]:focus-visible{background:var(--lang-on-bg);color:var(--lang-on-ink)}
-.seg label:hover span,.seg input:focus-visible + span{border-color:transparent;box-shadow:0 0 0 1px rgba(var(--glow),.7),0 0 13px 1px rgba(var(--glow),.6),0 0 24px 3px rgba(var(--glow),.2)}
-/* The selected term already has its accent edge, so on hover it only gains the halo — no second ring. */
-.seg label:hover input:checked + span,.seg input:checked:focus-visible + span{border-color:var(--accent);box-shadow:0 0 13px 1px rgba(var(--glow),.6),0 0 24px 3px rgba(var(--glow),.2)}
-.btn,.icon-btn{transition:transform .3s,box-shadow .3s,background-color .2s,color .2s}
+/* ---------- Controls: rectangles, flat, no glow ---------- */
+.btn{border-radius:var(--r-m);font-weight:500;box-shadow:none;transition:background-color .2s,border-color .2s,color .2s}
+.btn:hover{transform:none}
+.btn-primary,.result .btn-primary,.final .btn-primary{background:var(--btn-main);color:var(--btn-main-ink);box-shadow:none}
+.btn-primary:hover,.btn-primary:focus-visible,.result .btn-primary:hover,.final .btn-primary:hover{background:var(--btn-main-hover);box-shadow:none}
+.btn-ghost,.icon-btn,.partner .btn{background:var(--chip-bg);border:1px solid var(--glass-rim);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.btn-ghost:hover,.btn-ghost:focus-visible,.icon-btn:hover,.icon-btn:focus-visible{border-color:var(--glass-rim-hi);background:var(--chip-bg);box-shadow:none}
+.icon-btn{border-radius:var(--r-m)}
+.icon-btn.tg:hover,.icon-btn.tg:focus-visible{color:#2aabee;border-color:rgba(42,171,238,.6);background:var(--chip-bg);box-shadow:none}
+.nav-menu ul{gap:4px;padding:0;border:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.nav-menu a{border:1px solid var(--glass-rim);border-radius:6px;background:var(--chip-bg);font-size:13px;min-height:32px;padding-inline:11px}
+.nav-menu a:hover,.nav-menu a:focus-visible{border-color:var(--glass-rim-hi);background:var(--chip-bg);box-shadow:none}
+.lang{border:1px solid var(--glass-rim);border-radius:6px;background:var(--chip-bg);box-shadow:none;padding:2px}
+.lang a{border-radius:4px}
+.lang a:hover,.lang a:focus-visible{box-shadow:none;background:var(--hover-fill)}
+.lang a[aria-current]:hover{background:var(--lang-on-bg)}
+.seg span{border-radius:var(--r-m);background:var(--field);border-color:var(--glass-rim);box-shadow:none}
+.seg label:hover span,.seg input:focus-visible + span{border-color:var(--glass-rim-hi);box-shadow:none}
+.seg input:checked + span{border-color:var(--sc-node);box-shadow:none}
+.control{border-radius:var(--r-m);background-color:var(--field);border-color:var(--glass-rim);box-shadow:none}
+.tag,.chip,.bonus,.partner-logo,.coin-btn,.stub-art{box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:6px}
+.faq summary::after{border-radius:6px;box-shadow:none}
+a.rate-row{border-radius:8px}
+a.rate-row:hover,a.rate-row:focus-visible{background:var(--hover-fill);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.coin{box-shadow:none}
 
-/* Rate rows glow like the buttons on hover/focus: the row keeps its one thin inset rim, plus the emerald halo outside. */
-a.rate-row{transition:background-color .2s,box-shadow .3s}
-/* The highlighted rate row is a glass pill like the buttons: frosted sheen, lens bevel for the edge (no flat 1px ring),
-   emerald light inside, a soft halo outside. */
-a.rate-row:hover,a.rate-row:focus-visible{
-  background:var(--chip-bg),var(--btn-smoke);   /* exactly the glass buttons' fill and inward glow */
-  box-shadow:var(--lq-bevel),inset 0 0 18px 2px rgba(var(--glow),.45),inset 0 0 6px rgba(var(--glow),.35);
+/* ---------- Icons: flat line glyphs in a small framed square ---------- */
+.step-ico,.trust-ic3d,.fact-ic{
+  box-sizing:border-box;width:44px;height:44px;margin:0;padding:10px;
+  border:1px solid var(--line-strong);border-radius:8px;background:var(--sc-frame);color:var(--sc-ic);overflow:visible
+}
+.fact-ic{width:40px;height:40px;padding:9px}
+@media (min-width:1080px){
+  .step-ico,.trust-ic3d{width:48px;height:48px;padding:11px}
+}
+.step-ico{margin-bottom:16px}
+.trust-ic3d{margin-bottom:12px}
+
+/* ---------- Type: lighter display, plain labels ---------- */
+h1{font-weight:400;letter-spacing:-.035em}
+h2{font-weight:400;letter-spacing:-.03em}
+
+/* ---------- Compact rate card: the whole card fits a laptop screen beside the headline ---------- */
+.rates{padding:18px 16px 16px}
+.rate-row{padding:10px 14px}
+.rate-row .coin{width:34px;height:34px}
+.rate-row .coin svg{width:20px;height:20px}
+.rate b{font-size:24px}
+.rate small,.rate-name small{font-size:12px}
+.rates-head{margin-bottom:6px}
+.rates-note{padding-top:10px;font-size:12px;line-height:1.45}
+@media (min-width:1080px){
+  .hero{padding-top:88px}
+  .hero-grid{align-items:start}
 }
 
-/* The Telegram button lights up in Telegram blue (#2AABEE) instead of the brand emerald, inward like the other glass buttons. */
-.icon-btn.tg:hover,.icon-btn.tg:focus-visible{color:#fff;background:rgba(42,171,238,.22);box-shadow:var(--lq-bevel),inset 0 0 18px 3px rgba(42,171,238,.8),inset 0 0 6px rgba(42,171,238,.6)}
+/* Hero facts: the figure stays on one line on narrow desktops. */
+.facts b{white-space:nowrap}
 
-/* "ether" style: liquid glass with a live emerald fluid (Ghost Ether) behind the hero instead of the fluted dome.
-   Dimmed on purpose so the headline and the rate card stay the loudest things. */
-:root{--ether-1:3,84,56;--ether-2:5,150,105;--ether-3:16,185,129;--ether-gain:.6}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ether-1:2,64,43;--ether-2:4,160,110;--ether-3:52,230,160;--ether-gain:.55}}
-:root[data-theme="dark"]{--ether-1:2,64,43;--ether-2:4,160,110;--ether-3:52,230,160;--ether-gain:.55}
+/* ==========================================================================
+   Unslop polish: every spacing step on the 4px grid, one type scale
+   (12, 14, 16, 18, 24, 32 and the display sizes), no negative tracking on
+   small text, and log in as a quiet text link beside the one header button.
+   ========================================================================== */
+.nav-menu a{padding-inline:12px;font-size:14px}
+.logo{gap:8px}
+.rates{padding:20px 16px 16px}
+.rate-row{padding:12px 16px}
+.rate-row .coin{width:32px;height:32px}
+.rates-head{margin-bottom:8px}
+.rates-note{padding-top:12px}
+.lead{margin-top:16px}
+.cta-row,.foot-right{gap:12px}
+.trust-link{padding:12px 0;margin:-12px 0}
+.plan{gap:16px}
+.plan-sub{margin-top:-4px;font-size:16px}
+.plan-foot{padding-top:8px}
+.trust-card{gap:12px}
+.step h3{margin:12px 0 8px}
+.step-hint{gap:8px}
+.notice{padding-inline:20px}
+.partner{gap:20px}
+.partner-logo{padding-block:8px;font-size:18px}
+.soon-tag{padding-inline:16px}
+.calc-form{gap:20px}
+.range{margin-top:16px}
+.range-ends{margin-top:8px}
+.err{margin-top:4px}
+.control.num,input.control{padding-left:16px}
+.coin-btn{padding-left:48px;font-size:16px}
+.result{gap:24px}
+.res-big{margin-bottom:8px}
+.res-dl{padding-top:16px}
+.faq summary{padding-block:20px}
+.src-body{padding:8px 24px 28px}
+.src-chip{padding:4px 8px;margin-bottom:4px;gap:8px;font-size:12px}
+.fact-ic{width:40px;height:40px;padding:8px}
+.step-ico,.trust-ic3d{width:44px;height:44px;padding:12px}
+@media (min-width:1080px){.step-ico,.trust-ic3d{width:48px;height:48px;padding:12px}}
+/* one scale for small text */
+.src-label,.res-note,.partner-tag,.rates-head .num,.rates-head time{font-size:12px}
+.step p,.trust-card p,.faq details p,.notice,.plan dd,.res-total{font-size:16px}
+.plan dt,.res-label{font-size:14px}
+/* no negative tracking below display sizes */
+h3,.h3,.num,.facts b,dd,b{letter-spacing:0}
+/* log in: a quiet text link, not a second button */
+.nav-login{background:none;border-color:transparent;padding-inline:12px;color:var(--muted)}
+.nav-login:hover,.nav-login:focus-visible{background:none;border-color:transparent;color:var(--ink)}
+/* the type scale, enforced where earlier rules were more specific */
+html .src-label{font-size:12px}
+.lang a,.range-ends{font-size:12px}
+.btn{font-size:16px}
+.btn-sm{font-size:14px}
+html .plan-sub,.coin-btn,select.control{font-size:16px}
+.rows dt,.res-dl dt{font-size:14px}
+.rows dd,.res-dl dd{font-size:16px}
+.lead,.faq summary{font-size:18px}
+h3,.h3,.logo span{font-size:18px}
+@media (min-width:1080px){h3,.h3,.logo span{font-size:20px}.foot-links a{font-size:14px}}
+@media (min-width:1080px) and (max-width:1279px){.foot-links a{font-size:13px}}
+.facts b{font-size:24px}
+/* remaining off-grid steps */
+.nav-right{gap:8px}
+.rows > div{padding-block:12px}
+.coin-list li{padding-inline:12px}
+html .coin-btn{padding-left:48px}
+html .step-hint{gap:8px}
 
-.hero .flute{
-  -webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 98%);
-  mask-image:linear-gradient(to bottom,#000 62%,transparent 98%);
-  -webkit-mask-composite:source-over;mask-composite:add;
-  filter:none;
+/* ==========================================================================
+   Structure: no row of floating cards. Each block is one ruled table whose
+   cells sit flush and share 1px rules; the table itself keeps the plate radius.
+   ========================================================================== */
+:root{--cell:var(--card);--cell-hi:color-mix(in srgb,var(--ink) 3%,var(--card))}
+/* ---------- Ruled tables instead of floating cards ----------
+   The container paints the 1px rules (gap over its line colour); cells paint the ground. */
+.steps,.trust,.sources-grid,.plans,.calc{
+  display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r-l);padding:0;box-shadow:none;overflow:hidden
 }
-.hero .flute.is-on{opacity:var(--ether-gain)}
+.step,.trust-card,.src-tile,.plan,.calc-form,.result{
+  background:var(--cell);border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none
+}
+.step + .step{border-left:0}
+.step,.trust-card,.src-tile,.plan{transition:background-color .2s}
+.step:hover,.trust-card:hover,.src-tile:hover,.plan:hover{background:var(--cell-hi)}
+.plan-main{background:color-mix(in srgb,var(--sc-node) 7%,var(--paper))}
+.plan-main:hover{background:color-mix(in srgb,var(--sc-node) 10%,var(--paper))}
+.calc-form,.result{padding:28px}
+.result{border:0}
+
+/* Steps: four cells, the index in the top right corner. */
+@media (min-width:768px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1080px){.steps{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.step{position:relative;padding:28px 24px 32px}
+.step .step-n{position:absolute;top:28px;right:24px;font:500 12px/1 ui-monospace,"SFMono-Regular","SF Mono",Menlo,Consolas,monospace;color:var(--muted)}
+.step .step-ico{margin-bottom:28px}
+
+/* Security: a large diagram cell beside a 2x2 grid of cells. */
+.trust{grid-template-columns:1fr}
+@media (min-width:768px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1080px){
+  .trust{grid-template-columns:minmax(0,1.15fr) repeat(2,minmax(0,1fr))}
+  .trust::before{
+    content:"";grid-column:1;grid-row:1 / span 2;background:var(--cell) center/min(78%,340px) auto no-repeat;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300' fill='none' stroke-width='1.5'%3E%3Cg stroke='%23ffffff' stroke-opacity='.22'%3E%3Ccircle cx='150' cy='150' r='140' stroke-dasharray='3 6'/%3E%3Ccircle cx='150' cy='150' r='104'/%3E%3Ccircle cx='150' cy='150' r='68'/%3E%3Cpath d='M150 0v300M0 150h300'/%3E%3C/g%3E%3Cg stroke='%2335c795'%3E%3Ccircle cx='150' cy='150' r='32'/%3E%3Cpath d='m136 151 10 10 19-21' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3Cg fill='%2335c795'%3E%3Crect x='147' y='43' width='6' height='6'/%3E%3Crect x='251' y='147' width='6' height='6'/%3E%3Crect x='83' y='83' width='6' height='6'/%3E%3C/g%3E%3C/svg%3E")
+  }
+}
+.trust-card{padding:28px 24px 32px}
+
+/* Income sources: three cells. */
+.sources-grid{grid-template-columns:1fr}
+@media (min-width:900px){.sources-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Plans: two cells side by side. */
+@media (min-width:768px){.plans{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.plan{padding:28px}
+
+/* Light theme: the diagram drawn in ink and the darker emerald. */
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]) .trust::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300' fill='none' stroke-width='1.5'%3E%3Cg stroke='%230d1110' stroke-opacity='.22'%3E%3Ccircle cx='150' cy='150' r='140' stroke-dasharray='3 6'/%3E%3Ccircle cx='150' cy='150' r='104'/%3E%3Ccircle cx='150' cy='150' r='68'/%3E%3Cpath d='M150 0v300M0 150h300'/%3E%3C/g%3E%3Cg stroke='%2312694f'%3E%3Ccircle cx='150' cy='150' r='32'/%3E%3Cpath d='m136 151 10 10 19-21' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3Cg fill='%2312694f'%3E%3Crect x='147' y='43' width='6' height='6'/%3E%3Crect x='251' y='147' width='6' height='6'/%3E%3Crect x='83' y='83' width='6' height='6'/%3E%3C/g%3E%3C/svg%3E")}
+}
+:root[data-theme="light"] .trust::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300' fill='none' stroke-width='1.5'%3E%3Cg stroke='%230d1110' stroke-opacity='.22'%3E%3Ccircle cx='150' cy='150' r='140' stroke-dasharray='3 6'/%3E%3Ccircle cx='150' cy='150' r='104'/%3E%3Ccircle cx='150' cy='150' r='68'/%3E%3Cpath d='M150 0v300M0 150h300'/%3E%3C/g%3E%3Cg stroke='%2312694f'%3E%3Ccircle cx='150' cy='150' r='32'/%3E%3Cpath d='m136 151 10 10 19-21' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/g%3E%3Cg fill='%2312694f'%3E%3Crect x='147' y='43' width='6' height='6'/%3E%3Crect x='251' y='147' width='6' height='6'/%3E%3Crect x='83' y='83' width='6' height='6'/%3E%3C/g%3E%3C/svg%3E")}
+
+/* ==========================================================================
+   Blocks after Unkey: two-tone section heads, steps as tabs with a live
+   drawing, security cells headed by small drawings instead of icons.
+   ========================================================================== */
+/* Two-tone heads: the heading, then its line in a large muted voice. */
+.sec-head{display:block;margin-bottom:40px;max-width:900px}
+.sec-head h2{margin:0}
+.sec-head p{margin:12px 0 0;max-width:40ch;font-size:clamp(20px,1.2rem + .7vw,28px);line-height:1.3;letter-spacing:-.01em;color:var(--muted)}
+@media (min-width:600px) and (max-width:1079px){.sec-head{margin-inline:auto}.sec-head p{margin-inline:auto}}
+
+/* Drawings: shared strokes. Lines in the accent, frames and text stand-ins in the rule colour. */
+.step-art svg,.trust-art svg{display:block;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--sc-node);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.sa-frame,.sa-field{stroke:var(--line-strong)}
+.sa-dim,.sa-dim path{stroke:var(--line-strong);stroke-width:5}
+.sa-link{stroke-dasharray:5 6}
+.sa-node,.sa-ok2 rect,.sa-cold rect,.sa-hot,.sa-move,.sa-dot{fill:var(--sc-node);stroke:none}
+.sa-src rect{fill:var(--line-strong);stroke:none}
+.sa-warn{fill:var(--warn);stroke:none}
+.sa-stop{stroke:var(--warn);stroke-dasharray:4 5}
+.sa-x{stroke:var(--warn);stroke-width:2}
+.sa-rule{stroke:var(--line)}
+.sa-row{fill:color-mix(in srgb,var(--sc-node) 14%,transparent);stroke:none}
+.sa-mrz{stroke:var(--line-strong);stroke-width:4;stroke-dasharray:3 4}
+.sa-gate,.sa-gate2{fill:var(--card)}
+.sa-tick{stroke-width:2.5}
+.sa-day{fill:var(--sc-node);stroke:none}
+.sa-pay{fill:color-mix(in srgb,var(--sc-node) 22%,transparent);transform-box:fill-box;transform-origin:bottom}
+.sa-cold rect{opacity:.75}
+
+/* Motion: every drawing loops while it is the active step or the hovered cell, and is still otherwise. */
+.sa-type{stroke-width:5;stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:sa-type var(--anim-seq) var(--anim-ease) infinite;animation-delay:var(--d)}
+@keyframes sa-type{0%{stroke-dashoffset:var(--l)}35%,100%{stroke-dashoffset:0}}
+.sa-btn{animation:sa-btn var(--anim-seq) var(--anim-ease) infinite}
+@keyframes sa-btn{0%,55%{fill:transparent}65%,100%{fill:color-mix(in srgb,var(--sc-node) 25%,transparent)}}
+.sa-ok{opacity:0;animation:sa-ok var(--anim-seq) var(--anim-ease) infinite}
+@keyframes sa-ok{0%,65%{opacity:0}75%,100%{opacity:1}}
+.sa-scan{stroke-width:2;animation:sa-scanx var(--anim-cycle) var(--anim-ease) infinite}
+@keyframes sa-scanx{0%,100%{transform:translateX(0)}50%{transform:translateX(360px)}}
+.sa-tick{opacity:.25;animation:sa-tick var(--anim-cycle) var(--anim-ease) infinite}
+@keyframes sa-tick{0%,50%{opacity:.25}58%,80%{opacity:1}100%{opacity:.25}}
+.sa-dot1{animation:sa-dot1 var(--anim-cycle) linear infinite}
+.sa-dot2{animation:sa-dot2 var(--anim-cycle) linear infinite;animation-delay:1.5s;opacity:0}
+@keyframes sa-dot1{0%{transform:translate(0,0);opacity:1}20%{transform:translate(40px,0)}40%{transform:translate(40px,50px)}55%{transform:translate(80px,50px)}90%{transform:translate(204px,50px);opacity:1}100%{transform:translate(204px,50px);opacity:0}}
+@keyframes sa-dot2{0%{transform:translate(0,0);opacity:1}20%{transform:translate(40px,0)}40%{transform:translate(40px,-50px)}55%{transform:translate(80px,-50px)}90%{transform:translate(204px,-50px);opacity:1}100%{transform:translate(204px,-50px);opacity:0}}
+.sa-day{animation:sa-day var(--anim-seq) linear infinite;animation-delay:calc(var(--i) * .16s)}
+@keyframes sa-day{0%{opacity:.15}4%,80%{opacity:1}100%{opacity:.15}}
+.sa-pay{animation:sa-pay var(--anim-seq) var(--anim-ease) infinite}
+@keyframes sa-pay{0%,70%{transform:scaleY(.08)}82%,100%{transform:scaleY(1)}}
+.sa-scanh{stroke-width:2;animation:sa-scany var(--anim-cycle) var(--anim-ease) infinite}
+@keyframes sa-scany{0%,100%{transform:translateY(0)}50%{transform:translateY(108px)}}
+.sa-d1{animation:sa-d1 var(--anim-cycle) linear infinite}
+.sa-d3{animation:sa-d3 var(--anim-cycle) linear infinite;animation-delay:1.5s}
+@keyframes sa-d1{0%{transform:translate(0,0);opacity:1}35%{transform:translate(56px,0)}60%{transform:translate(126px,41px)}95%{transform:translate(246px,33px);opacity:1}100%{opacity:0}}
+@keyframes sa-d3{0%{transform:translate(0,0);opacity:1}35%{transform:translate(56px,0)}60%{transform:translate(126px,-41px)}70%{transform:translate(146px,-41px);opacity:1}80%,100%{transform:translate(146px,-41px);opacity:0}}
+.sa-row{animation:sa-row var(--anim-seq) steps(5,end) infinite}
+@keyframes sa-row{from{transform:translateY(0)}to{transform:translateY(120px)}}
+.sa-move{opacity:0;animation:sa-move var(--anim-cycle) var(--anim-ease) infinite}
+@keyframes sa-move{0%,15%{opacity:1;transform:translate(0,0)}70%{opacity:1;transform:translate(-81px,-52px)}80%,100%{opacity:0;transform:translate(-81px,-52px)}}
+.trust-card:not(:hover) .trust-art *,.step:not(.is-active) .step-art *{animation-play-state:paused}
+.trust-card:not(:hover) .sa-d1,.trust-card:not(:hover) .sa-d3{opacity:0}
+@media (prefers-reduced-motion:reduce){.step-art *,.trust-art *{animation:none!important}}
+
+/* Security: each cell is headed by its drawing; no separate diagram cell. */
+.trust-ic3d{display:none}
+.trust-art{display:block;height:140px;margin:-4px 0 20px;padding:12px 0;border-bottom:1px solid var(--line)}
+@media (min-width:1080px){.trust{grid-template-columns:repeat(2,minmax(0,1fr))}.trust::before{content:none}.trust-art{height:168px}}
+
+/* Steps as tabs (from 768px): a row of tabs with a progress rule, then one panel: text and its drawing. */
+.step-tabs{display:none}
+@media (min-width:768px){
+  .step-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-bottom:0;border-radius:var(--r-l) var(--r-l) 0 0;overflow:hidden}
+  .step-tab{position:relative;display:flex;align-items:center;gap:12px;min-height:56px;padding:0 20px;background:var(--card);border:0;border-left:1px solid var(--line);color:var(--muted);font:inherit;font-size:16px;text-align:left;cursor:pointer;transition:color .2s,background-color .2s}
+  .step-tab:first-child{border-left:0}
+  .step-tab:hover{color:var(--ink)}
+  .step-tab[aria-selected="true"]{color:var(--ink);background:var(--cell-hi)}
+  .step-tab-n{font:500 12px/1 ui-monospace,"SFMono-Regular","SF Mono",Menlo,Consolas,monospace;color:var(--muted)}
+  .step-tab[aria-selected="true"] .step-tab-n{color:var(--sc-node)}
+  .step-tab::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--sc-node);transform:scaleX(0);transform-origin:left}
+  .step-tab[aria-selected="true"]::after{transform:scaleX(1)}
+  .steps-auto .step-tab[aria-selected="true"]::after{animation:step-progress var(--anim-seq) linear forwards}
+  .steps-auto.is-paused .step-tab[aria-selected="true"]::after{animation-play-state:paused}
+  @keyframes step-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  html .steps.is-tabs{display:block;background:var(--card);border-radius:0 0 var(--r-l) var(--r-l)}
+  .steps.is-tabs .step{display:none}
+  .steps.is-tabs .step.is-active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:center;padding:40px}
+  .steps.is-tabs .step-ico,.steps.is-tabs .step-n{display:none}
+  .steps.is-tabs .step h3{font-size:28px;margin:0 0 12px}
+  .steps.is-tabs .step p{font-size:18px;max-width:36ch}
+  .steps.is-tabs .step-art{display:block;grid-column:2;grid-row:1 / span 3;height:260px;border:1px solid var(--line);border-radius:var(--r-m);background:
+    linear-gradient(var(--line) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/24px 24px}
+  .steps.is-tabs .step > :not(.step-art){grid-column:1}
+}
+@media (min-width:768px){
+  .steps.is-tabs .step.is-active{grid-template-rows:1fr auto auto auto 1fr;row-gap:0;min-height:340px}
+  .steps.is-tabs .step-art{grid-row:1 / -1}
+  .steps.is-tabs .step h3{grid-row:2}
+  .steps.is-tabs .step p:not(.step-hint){grid-row:3}
+  .steps.is-tabs .step .step-hint{grid-row:4;margin-top:16px;font-size:14px}
+}
+
+/* ==========================================================================
+   One motion language for every drawing (income sources, steps, security):
+   - one accent for lines, nodes and moving dots; frames and text stand-ins in the rule colour;
+   - 1.5px lines, dashes 5/6 for links that carry something, 2/4 for rings;
+   - square nodes: 6px where lines meet, 10px at end points; moving dots 4px;
+   - three tempos: a dash flows in 1.2s, one action loops in 3s, a sequence in 6s; one easing curve;
+   - a drawing plays while its card is hovered or its step is open, and rests on its first frame otherwise;
+   - every drawing sits on the same faint 24px grid.
+   ========================================================================== */
+:root{--anim-flow:1.2s;--anim-cycle:3s;--anim-seq:6s;--anim-ease:cubic-bezier(.4,0,.2,1)}
+.trust-card:hover .sa-link,.step.is-active .sa-link{animation:art-flow var(--anim-flow) linear infinite}
+.trust-card:not(:hover) .sa-link{animation:none}
+.src-art,.trust-art{background:
+  linear-gradient(var(--line) 1px,transparent 1px) center/24px 24px,
+  linear-gradient(90deg,var(--line) 1px,transparent 1px) center/24px 24px;
+  -webkit-mask-image:radial-gradient(closest-side,#000 60%,transparent);mask-image:none}
+.src-art{border-bottom:1px solid var(--line);padding:16px;margin-bottom:16px}
+.trust-art{border-bottom:1px solid var(--line)}
+.steps.is-tabs .step-art{background-position:center}
+
+/* ==========================================================================
+   Line drawings in one hand (after the isometric reference): thin neutral lines,
+   solid and dashed, hollow round nodes, no colour fills. Only what moves is emerald.
+   ========================================================================== */
+:root{--art-line:color-mix(in srgb,var(--ink) 52%,transparent);--art-dim:color-mix(in srgb,var(--ink) 24%,transparent)}
+.src-tile{--art:var(--art-line)}
+.src-art svg,.trust-art svg,.step-art svg{stroke:var(--art-line);stroke-width:1.25}
+.src-art .iso,.trust-art .iso,.step-art .iso{stroke:var(--art-line)}
+.iso-fill{fill:var(--card)}
+.iso-dash,.iso-dash path,.iso-dash ellipse{stroke-dasharray:3 3}
+.iso-node{fill:var(--card);stroke:var(--art-line)}
+.src-art .art-cc{fill:var(--card);stroke:var(--art-line)}
+.src-art .art-cg{color:var(--art-line)}
+.src-art .art-links path,.sa-link{stroke:var(--art-line);stroke-dasharray:3 4;opacity:1}
+.sa-frame,.sa-field{stroke:var(--art-line)}
+.sa-dim,.sa-dim path,.sa-mrz{stroke:var(--art-dim)}
+.sa-node{fill:var(--card);stroke:var(--art-line);rx:5px}
+.sa-src rect,.sa-ok2 rect{fill:var(--card);stroke:var(--art-line);rx:5px}
+.sa-gate,.sa-gate2{stroke:var(--art-line)}
+.sa-row{fill:color-mix(in srgb,var(--sc-node) 10%,transparent)}
+/* what moves carries the accent */
+.art-dots circle,.sa-dot,.sa-type,.sa-scan,.sa-scanh,.sa-tick{fill:var(--sc-node);stroke:var(--sc-node)}
+.sa-type,.sa-scan,.sa-scanh,.sa-tick{fill:none}
+.sa-ok{stroke:var(--sc-node)}
+.art-block .iso-top{animation:art-top var(--anim-cycle) var(--anim-ease) infinite;animation-delay:calc(var(--k) * .375s)}
+@keyframes art-top{0%,60%,100%{fill:var(--card)}20%{fill:color-mix(in srgb,var(--sc-node) 30%,var(--card))}}
+.art-loancoin{animation:art-fade var(--anim-cycle) var(--anim-ease) infinite;animation-delay:calc(var(--j) * .2s)}
+@keyframes art-fade{0%,100%{opacity:1}50%{opacity:.35}}
+.art-rot{transform-origin:160px 95px;animation:art-spin 12s linear infinite}
+.art-rot2{transform-origin:160px 95px;animation:art-spin 18s linear infinite reverse}
+.src-tile:not(:hover) .art-rot,.src-tile:not(:hover) .art-rot2,.src-tile:not(:hover) .art-block .iso-top,.src-tile:not(:hover) .art-loancoin{animation-play-state:paused}
+.sa-acc{opacity:0;animation:sa-acc var(--anim-seq) var(--anim-ease) infinite;animation-delay:calc(var(--j) * .45s)}
+@keyframes sa-acc{0%{opacity:0}6%,80%{opacity:1}100%{opacity:0}}
+.sa-payout{opacity:0;animation:sa-payout var(--anim-seq) var(--anim-ease) infinite}
+@keyframes sa-payout{0%,70%{opacity:0}80%,100%{opacity:1}}
+.trust-art .sa-move{animation:sa-move2 var(--anim-cycle) var(--anim-ease) infinite}
+@keyframes sa-move2{0%{opacity:0;transform:translate(0,0)}15%{opacity:1}85%{opacity:1;transform:translate(-76px,0)}100%{opacity:0;transform:translate(-76px,0)}}
+.trust-card:not(:hover) .sa-move{animation-play-state:paused;opacity:0}
+
+/* Plain ground: no line grid or lit traces behind the first screen, no grid under the drawings. */
+.hero .flute{display:none}
+.src-art,.trust-art,.steps.is-tabs .step-art{background:none}
+.steps.is-tabs .step-art{border:0;height:280px}
+
+/* Step drawings in the isometric hand of the income cards. */
+.sa-scanc{stroke:var(--sc-node);stroke-width:2;animation:sa-scanc var(--anim-cycle) var(--anim-ease) infinite}
+@keyframes sa-scanc{0%,100%{transform:translate(0,0)}50%{transform:translate(155.9px,90px)}}
+.sa-okc{fill:var(--card);stroke:var(--sc-node)}
+.step-art .sa-btn{stroke:var(--art-line)}
+
+/* Steps: four columns, a glyph picture on top, then the title and the text (no tabs). */
+.step-art{display:block;position:relative;height:200px;margin:-12px -8px 20px}
+.step-art.has-glyphs svg{display:none}
+.step-glyphs{position:absolute;inset:0;width:100%;height:100%;display:block}
+.step-ico{display:none}
+.step .step-n{top:20px}
+@media (max-width:767px){.step-art{height:180px}}
+
+/* Income sources: text only, no drawing above it. */
+.src-art{display:none}
+.src-body{padding:28px 24px 32px}
+
+/* Security cells: the same glyph pictures as the steps. */
+.trust-art{position:relative;padding:0}
+.trust-art.has-glyphs svg{display:none}
+
+/* First screen fills the window below the header and centres its content vertically. */
+@media (min-width:1080px){
+  .hero{display:flex;align-items:center;min-height:calc(100svh - var(--header-h,64px));padding-top:48px;padding-bottom:56px;box-sizing:border-box}
+  .hero > .wrap{width:100%}
+  .hero-grid{align-items:center}
+}
+/* The header sits over the top of the first screen: fill the whole window and centre in the part below the header. */
+@media (min-width:1080px){
+  .hero{min-height:100svh;padding-top:calc(var(--header-h,68px) + 40px);padding-bottom:40px}
+}
+
+/* Plain background: no guide lines down the page and no rules across the sections. */
+main::before{content:none}
+.block{border-top:0}
+.hero .flute,.hero::before,.hero::after{display:none}
+
+/* Calculator result: the one emerald field below the first screen, so the answer reads as the active part. */
+html .result{
+  --panel-ink:#04140d;--panel-muted:#0d3a28;--panel-line:rgba(4,20,13,.2);--panel-warn:#5a3a00;
+  --ink:#04140d;--muted:#0d3a28;--line:rgba(4,20,13,.2);
+  background:#3fd396;color:#04140d;border:0
+}
+html .result .res-big{color:#04140d}
+html .result .res-label,html .result .res-total,html .result .res-note,html .result dt{color:#0d3a28}
+html .result dd{color:#04140d}
+html .result .res-dl{border-color:rgba(4,20,13,.2)}
+html .result .btn-primary,html .result .btn-primary:hover,html .result .btn-primary:focus-visible{background:#04140d;color:#ffffff;box-shadow:none}
+html .result .btn-primary:hover{background:#163126}
+html .result :focus-visible{outline-color:#04140d}
+
+/* The calculator result takes the logo's green: #4fcb9d with dark ink in the dark theme, #1f6350 with white ink in the light one. */
+:root{--res-bg:var(--logo-bg);--res-ink:#ffffff;--res-muted:rgba(255,255,255,.78);--res-line:rgba(255,255,255,.22);--res-btn:#ffffff;--res-btn-ink:#0d1110;--res-btn-hover:#e6ece9}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--res-ink:#04140d;--res-muted:#123d2e;--res-line:rgba(4,20,13,.2);--res-btn:#04140d;--res-btn-ink:#ffffff;--res-btn-hover:#163126}}
+:root[data-theme="dark"]{--res-ink:#04140d;--res-muted:#123d2e;--res-line:rgba(4,20,13,.2);--res-btn:#04140d;--res-btn-ink:#ffffff;--res-btn-hover:#163126}
+html .result{background:var(--res-bg);color:var(--res-ink);--panel-ink:var(--res-ink);--panel-muted:var(--res-muted);--panel-line:var(--res-line);--ink:var(--res-ink);--muted:var(--res-muted);--line:var(--res-line)}
+html .result .res-big,html .result dd{color:var(--res-ink)}
+html .result .res-label,html .result .res-total,html .result .res-note,html .result dt{color:var(--res-muted)}
+html .result .res-dl{border-color:var(--res-line)}
+html .result .btn-primary,html .result .btn-primary:focus-visible{background:var(--res-btn);color:var(--res-btn-ink)}
+html .result .btn-primary:hover{background:var(--res-btn-hover)}
+html .result :focus-visible{outline-color:var(--res-ink)}
+
+/* One logo green in both themes (#4fcb9d), and the calculator result in the same green with dark ink everywhere. */
+:root,:root[data-theme="light"],:root[data-theme="dark"]{--logo-bg:#4fcb9d;--res-bg:#4fcb9d;--res-ink:#04140d;--res-muted:#123d2e;--res-line:rgba(4,20,13,.2);--res-btn:#04140d;--res-btn-ink:#ffffff;--res-btn-hover:#163126}
+/* Smaller pictures, smaller frames around them. */
+.step-art{height:160px}
+.trust-art{height:130px}
+@media (min-width:1080px){.trust-art{height:140px}}
+
+/* One green everywhere: the logo's #4fcb9d, in both themes (coin discs keep their own colours). */
+:root,:root[data-theme="light"],:root[data-theme="dark"]{
+  --accent:#4fcb9d;--accent-hi:#66d6ab;--accent-hover:#3fb88b;--on-accent:#04140d;--accent-soft:rgba(79,203,157,.14);
+  --accent-text:#4fcb9d;--brass:#4fcb9d;--brass-text:#4fcb9d;
+  --sc-node:#4fcb9d;--sc-ic:#4fcb9d;--sc-trace:rgba(79,203,157,.4);--sc-pulse:79,203,157;
+  --glow:79,203,157;--glow-2:79,203,157;--haze:rgba(79,203,157,.12);--plate-glow:rgba(79,203,157,.2);
+  --panel-accent:#4fcb9d;--panel-accent-hover:#66d6ab;--panel-on-accent:#04140d;--art-2:#4fcb9d;--sig:#4fcb9d
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--accent:#4fcb9d;--accent-text:#4fcb9d;--sc-node:#4fcb9d;--sc-ic:#4fcb9d;--glow:79,203,157;--panel-accent:#4fcb9d}}
+
+/* The closing block line: neutral grey, not a second green. */
+.final p{color:var(--muted)}
+
+/* Closing call: a narrower emerald card (the calculator-result green) instead of a full-width band. */
+html .final{background:transparent;padding:0 0 var(--gap-block,88px)}
+html .final .wrap.final-in{
+  width:auto;max-width:min(1040px,calc(100% - 32px));margin-inline:auto;
+  padding:32px 28px;border-radius:var(--r-l,12px);background:var(--res-bg,#4fcb9d);color:#04140d
+}
+html .final h2{color:#04140d}
+html .final p{color:#123d2e;margin-top:8px}
+html .final .btn-primary,html .final .btn-primary:focus-visible{background:#04140d;color:#ffffff;box-shadow:none}
+html .final .btn-primary:hover{background:#163126}
+html .final :focus-visible{outline-color:#04140d}
+@media (min-width:768px){html .final .wrap.final-in{padding:36px 48px}}
+@media (min-width:1080px){html .final .btn{min-width:0}}
+
+/* Text on the green fields reads heavier: everything at 500, the brand's heaviest loaded weight. */
+html .result,html .result *,html .final .final-in,html .final .final-in *{font-weight:500}
